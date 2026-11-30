@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
     const elements = {
         name: document.getElementById("worker-name"),
@@ -15,59 +14,172 @@ document.addEventListener("DOMContentLoaded", () => {
         message: document.getElementById("action-message")
     };
 
+    const API_URL = "../../backend/Admin/Get_requests.php";
+    const UPDATE_URL = "../../backend/Admin/Update_requests_status.php";
+
     const workerId = new URLSearchParams(window.location.search).get("id");
 
-    const worker = workers.find(item => String(item.id) === workerId);
+    const statusLabels = {
+        approved: "مقبول",
+        rejected: "مرفوض"
+    };
+
+    let worker = null;
+    let csrfToken = "";
 
     function showMessage(message) {
         elements.message.textContent = message;
     }
 
+    async function getRequests(status) {
+        const response = await fetch(
+            `${API_URL}?status=${status}`,
+            {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Failed to load worker");
+        }
+
+        return result;
+    }
+
     function displayWorker(data) {
-        elements.name.textContent = data.full_name;
-        elements.phone.textContent = data.phone;
-        elements.email.textContent = data.email;
-        elements.profession.textContent = data.category;
-        elements.address.textContent = data.location;
-        elements.experience.textContent = `${data.experience_years} سنوات`;
+        elements.name.textContent = data.full_name || "-";
+        elements.phone.textContent = data.phone || "-";
+        elements.email.textContent = data.email || "-";
+        elements.profession.textContent = data.category || "-";
+        elements.address.textContent =
+            data.address_details || data.location || "-";
+
+        elements.experience.textContent =
+            `${data.experience_years ?? 0} سنوات`;
+
         elements.status.textContent =
             statusLabels[data.approval_status] || "غير معروف";
-        elements.note.textContent = data.admin_note || "لا توجد ملاحظات";
+
+        elements.note.textContent =
+            data.admin_note || "لا توجد ملاحظات";
 
         elements.adminNote.value = data.admin_note || "";
 
-        const isPending = data.approval_status === "pending";
+        elements.acceptButton.disabled =
+            data.approval_status === "approved";
 
-        elements.acceptButton.disabled = !isPending;
-        elements.rejectButton.disabled = !isPending;
-        elements.adminNote.disabled = !isPending;
+        elements.rejectButton.disabled =
+            data.approval_status === "rejected";
     }
 
-    function updateWorkerStatus(status) {
-        if (!worker || worker.approval_status !== "pending") {
+    async function loadWorker() {
+        try {
+            showMessage("جاري تحميل بيانات العامل...");
+
+            const [approvedResult, rejectedResult] = await Promise.all([
+                getRequests("approved"),
+                getRequests("rejected")
+            ]);
+
+            csrfToken = approvedResult.csrf_token ||
+                rejectedResult.csrf_token;
+
+            const workers = [
+                ...approvedResult.data,
+                ...rejectedResult.data
+            ];
+
+            worker = workers.find(
+                item => String(item.id) === workerId
+            );
+
+            if (!worker) {
+                showMessage("العامل غير موجود.");
+                elements.acceptButton.disabled = true;
+                elements.rejectButton.disabled = true;
+                elements.adminNote.disabled = true;
+                return;
+            }
+
+            displayWorker(worker);
+            showMessage("");
+
+        } catch (error) {
+            console.error("Worker loading error:", error);
+            showMessage("حدث خطأ أثناء تحميل بيانات العامل.");
+        }
+    }
+
+    async function updateWorkerStatus(decision) {
+        if (!worker || !csrfToken) {
+            showMessage("تعذر إرسال القرار. أعد تحميل الصفحة.");
             return;
         }
 
-        worker.approval_status = status;
-        worker.admin_note = elements.adminNote.value.trim();
+        const note = elements.adminNote.value.trim();
 
-        displayWorker(worker);
-
-        showMessage(
-            status === "approved"
-                ? "تم تحديث الحالة محليًا إلى مقبول. لم يتم إرسالها إلى الخادم."
-                : "تم تحديث الحالة محليًا إلى مرفوض. لم يتم إرسالها إلى الخادم."
-        );
-    }
-
-    if (!worker) {
-        showMessage("العامل غير موجود.");
+        if (decision === "rejected" && !note) {
+            showMessage("يرجى كتابة سبب الرفض.");
+            elements.adminNote.focus();
+            return;
+        }
 
         elements.acceptButton.disabled = true;
         elements.rejectButton.disabled = true;
-        elements.adminNote.disabled = true;
 
-        return;
+        showMessage("جاري إرسال القرار...");
+
+        try {
+            const formData = new URLSearchParams();
+
+            formData.append("csrf_token", csrfToken);
+            formData.append("id", worker.id);
+            formData.append("decision", decision);
+            formData.append("note", note);
+
+            const response = await fetch(UPDATE_URL, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type":
+                        "application/x-www-form-urlencoded;charset=UTF-8",
+                    "Accept": "application/json"
+                },
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Failed to update status");
+            }
+
+            worker.approval_status = decision;
+            worker.admin_note = note;
+
+            displayWorker(worker);
+
+            showMessage(
+                decision === "approved"
+                    ? "تم قبول العامل بنجاح."
+                    : "تم رفض العامل بنجاح."
+            );
+
+        } catch (error) {
+            console.error("Update status error:", error);
+
+            showMessage(
+                error.message || "حدث خطأ أثناء تحديث حالة العامل."
+            );
+
+            displayWorker(worker);
+        }
     }
 
     elements.acceptButton.addEventListener("click", () => {
@@ -78,5 +190,5 @@ document.addEventListener("DOMContentLoaded", () => {
         updateWorkerStatus("rejected");
     });
 
-    displayWorker(worker);
+    loadWorker();
 });

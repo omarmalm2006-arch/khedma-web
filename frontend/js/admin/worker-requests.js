@@ -1,7 +1,15 @@
-
 document.addEventListener("DOMContentLoaded", () => {
     const tableBody = document.getElementById("requests-table-body");
     const statusFilter = document.getElementById("status-filter");
+
+    const API_URL = "../../backend/Admin/Get_requests.php";
+
+    let workers = [];
+
+    const statusLabels = {
+        approved: "مقبول",
+        rejected: "مرفوض"
+    };
 
     function showMessage(message) {
         tableBody.innerHTML = "";
@@ -15,6 +23,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
         row.appendChild(cell);
         tableBody.appendChild(row);
+    }
+
+    async function getRequests(status) {
+        const response = await fetch(
+            `${API_URL}?status=${status}`,
+            {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Failed to load requests");
+        }
+
+        return result.data;
     }
 
     function displayRequests(data) {
@@ -80,7 +109,26 @@ document.addEventListener("DOMContentLoaded", () => {
         displayRequests(filteredRequests);
     }
 
+    async function loadRequests() {
+        showMessage("جاري تحميل الطلبات...");
+
+        try {
+            const [approved, rejected] = await Promise.all([
+                getRequests("approved"),
+                getRequests("rejected")
+            ]);
+
+            workers = [...approved, ...rejected];
+
+            filterRequests();
+
+        } catch (error) {
+            console.error("Requests loading error:", error);
+            showMessage("حدث خطأ أثناء تحميل الطلبات. حاول مرة أخرى.");
+        }
+    }
+
     statusFilter.addEventListener("change", filterRequests);
 
-    displayRequests(workers);
+    loadRequests();
 });
