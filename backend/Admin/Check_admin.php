@@ -8,12 +8,21 @@ if (session_status() === PHP_SESSION_NONE) {
 // Set JSON response
 header("Content-Type: application/json; charset=UTF-8");
 
-// Check admin authentication
+// Check login
 if (
     !isset($_SESSION["user_id"]) ||
-    ($_SESSION["logged_in"] ?? false) !== true ||
-    ($_SESSION["user_role"] ?? "") !== "admin"
+    ($_SESSION["logged_in"] ?? false) !== true
 ) {
+    http_response_code(401);
+
+    exit(json_encode([
+        "success" => false,
+        "message" => "Unauthorized"
+    ], JSON_UNESCAPED_UNICODE));
+}
+
+// Check admin role
+if (($_SESSION["user_role"] ?? "") !== "admin") {
     http_response_code(403);
 
     exit(json_encode([

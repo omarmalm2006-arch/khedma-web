@@ -10,12 +10,12 @@ require_once __DIR__ . "/Check_admin.php";
 require_once __DIR__ . "/../config/db.php";
 
 // Get status filter
-$status = $_GET["status"] ?? "pending";
+$status = $_GET["status"] ?? "rejected";
 
 // Validate status
 if (
     !is_string($status) ||
-    !in_array($status, ["pending", "approved", "rejected"], true)
+    !in_array($status, ["approved", "rejected"], true)
 ) {
     http_response_code(400);
 

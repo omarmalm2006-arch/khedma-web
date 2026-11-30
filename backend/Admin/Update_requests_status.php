@@ -128,7 +128,7 @@ try {
 
     // Lock worker profile to prevent concurrent updates
     $stmt = $pdo->prepare(
-        "SELECT id
+        "SELECT id, approval_status
          FROM worker_profiles
          WHERE id = ?
          FOR UPDATE"
@@ -147,6 +147,18 @@ try {
         exit(json_encode([
             "success" => false,
             "message" => "Worker profile not found"
+        ], JSON_UNESCAPED_UNICODE));
+    }
+
+    // Reject if the worker already has this status
+    if ($profile["approval_status"] === $decision) {
+        $pdo->rollBack();
+
+        http_response_code(409);
+
+        exit(json_encode([
+            "success" => false,
+            "message" => "Worker already has this status"
         ], JSON_UNESCAPED_UNICODE));
     }
 
