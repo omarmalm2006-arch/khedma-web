@@ -65,6 +65,38 @@ try {
         exit;
     }
 
+    // Get worker rating statistics
+$ratingStmt = $pdo->prepare("
+    SELECT
+        AVG(rating) AS average_rating,
+        COUNT(*) AS reviews_count
+    FROM reviews
+    WHERE worker_id = ?
+");
+
+$ratingStmt->execute([$worker_id]);
+$ratingData = $ratingStmt->fetch(PDO::FETCH_ASSOC);
+
+
+$reviewsStmt = $pdo->prepare("
+    SELECT
+        u.full_name AS customer_name,
+        r.rating,
+        r.comment,
+        r.created_at
+    FROM reviews r
+    INNER JOIN users u ON r.customer_id = u.id
+    WHERE r.worker_id = ?
+    ORDER BY r.created_at DESC
+");
+
+$reviewsStmt->execute([$worker_id]);
+$reviews = $reviewsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+$worker['average_rating'] = (float) ($ratingData['average_rating'] ?? 0);
+$worker['reviews_count'] = (int) ($ratingData['reviews_count'] ?? 0);
+$worker['reviews'] = $reviews;
     // إرجاع البيانات
     echo json_encode([
         'success' => true,

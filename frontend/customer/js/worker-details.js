@@ -109,6 +109,65 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
 
         displayReviews(worker);
+        const reviewForm = document.getElementById("add-review-form");
+
+if (reviewForm) {
+    reviewForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const message = document.getElementById("review-form-message");
+        const submitButton = document.getElementById("submit-review-btn");
+
+        const selectedRating = reviewForm.querySelector(
+            'input[name="rating"]:checked'
+        );
+
+        const comment = document.getElementById("review-comment").value.trim();
+
+        if (!selectedRating) {
+            message.textContent = "Please select a rating.";
+            return;
+        }
+
+        try {
+            submitButton.disabled = true;
+            message.textContent = "Submitting review...";
+
+            const response = await fetch(
+                "../../backend/customer/add-review.php",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        worker_id: workerId,
+                        rating: Number(selectedRating.value),
+                        comment: comment
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Failed to submit review.");
+            }
+
+            message.textContent = data.message;
+
+            reviewForm.reset();
+
+            window.location.reload();
+
+        } catch (error) {
+            message.textContent = error.message;
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+}
 
     } catch (error) {
         console.error("Worker details error:", error);
