@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let workers = [];
 
     const statusLabels = {
+         pending: "قيد المراجعة",
         approved: "مقبول",
         rejected: "مرفوض"
     };
@@ -113,12 +114,13 @@ document.addEventListener("DOMContentLoaded", () => {
         showMessage("جاري تحميل الطلبات...");
 
         try {
-            const [approved, rejected] = await Promise.all([
-                getRequests("approved"),
-                getRequests("rejected")
-            ]);
+           const [pending, approved, rejected] = await Promise.all([
+    getRequests("pending"),
+    getRequests("approved"),
+    getRequests("rejected")
+]);
 
-            workers = [...approved, ...rejected];
+workers = [...pending, ...approved, ...rejected];
 
             filterRequests();
 

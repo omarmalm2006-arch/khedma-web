@@ -28,26 +28,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     async function loadDashboard() {
-        try {
-            const [approved, rejected] = await Promise.all([
-                getRequests("approved"),
-                getRequests("rejected")
-            ]);
+    try {
+        const [all, approved, rejected] = await Promise.all([
+            getRequests("all"),
+            getRequests("approved"),
+            getRequests("rejected")
+        ]);
 
-            const total = approved.length + rejected.length;
+        totalRequestsCount.textContent = all.length;
+        acceptedRequestsCount.textContent = approved.length;
+        rejectedRequestsCount.textContent = rejected.length;
 
-            totalRequestsCount.textContent = total;
-            acceptedRequestsCount.textContent = approved.length;
-            rejectedRequestsCount.textContent = rejected.length;
+    } catch (error) {
+        console.error("Dashboard error:", error);
 
-        } catch (error) {
-            console.error("Dashboard error:", error);
-
-            totalRequestsCount.textContent = "-";
-            acceptedRequestsCount.textContent = "-";
-            rejectedRequestsCount.textContent = "-";
-        }
+        totalRequestsCount.textContent = "-";
+        acceptedRequestsCount.textContent = "-";
+        rejectedRequestsCount.textContent = "-";
     }
+}
 
     loadDashboard();
 });

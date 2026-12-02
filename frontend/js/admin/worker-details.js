@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
         adminNote: document.getElementById("admin-note"),
         acceptButton: document.getElementById("accept-btn"),
         rejectButton: document.getElementById("reject-btn"),
+        pendingButton: document.getElementById("pending-btn"),
         message: document.getElementById("action-message")
     };
 
@@ -20,8 +21,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const workerId = new URLSearchParams(window.location.search).get("id");
 
     const statusLabels = {
+         pending: "قيد المراجعة",
         approved: "مقبول",
         rejected: "مرفوض"
+
     };
 
     let worker = null;
@@ -69,31 +72,37 @@ document.addEventListener("DOMContentLoaded", () => {
         elements.note.textContent =
             data.admin_note || "لا توجد ملاحظات";
 
-        elements.adminNote.value = data.admin_note || "";
+        elements.adminNote.value = "";
 
         elements.acceptButton.disabled =
             data.approval_status === "approved";
 
         elements.rejectButton.disabled =
             data.approval_status === "rejected";
+            elements.pendingButton.disabled =
+            data.approval_status === "pending";
     }
 
     async function loadWorker() {
         try {
             showMessage("جاري تحميل بيانات العامل...");
 
-            const [approvedResult, rejectedResult] = await Promise.all([
-                getRequests("approved"),
-                getRequests("rejected")
-            ]);
+          const [pendingResult, approvedResult, rejectedResult] =
+    await Promise.all([
+        getRequests("pending"),
+        getRequests("approved"),
+        getRequests("rejected")
+    ]);
 
-            csrfToken = approvedResult.csrf_token ||
+            csrfToken =pendingResult.csrf_token ||
+             approvedResult.csrf_token ||
                 rejectedResult.csrf_token;
 
             const workers = [
-                ...approvedResult.data,
-                ...rejectedResult.data
-            ];
+    ...pendingResult.data,
+    ...approvedResult.data,
+    ...rejectedResult.data
+];
 
             worker = workers.find(
                 item => String(item.id) === workerId
@@ -132,6 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         elements.acceptButton.disabled = true;
         elements.rejectButton.disabled = true;
+        elements.pendingButton.disabled = true;
 
         showMessage("جاري إرسال القرار...");
 
@@ -165,11 +175,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
             displayWorker(worker);
 
-            showMessage(
-                decision === "approved"
-                    ? "تم قبول العامل بنجاح."
-                    : "تم رفض العامل بنجاح."
-            );
+           const messages = {
+    approved: "تم قبول العامل بنجاح.",
+    rejected: "تم رفض العامل بنجاح.",
+    pending: "تم إرجاع العامل إلى قيد المراجعة."
+};
+
+showMessage(messages[decision]);
 
         } catch (error) {
             console.error("Update status error:", error);
@@ -189,6 +201,9 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.rejectButton.addEventListener("click", () => {
         updateWorkerStatus("rejected");
     });
+    elements.pendingButton.addEventListener("click", () => {
+    updateWorkerStatus("pending");
+});
 
     loadWorker();
 });

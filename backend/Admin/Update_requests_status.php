@@ -59,7 +59,7 @@ if (
 // Validate decision
 if (
     !is_string($decision) ||
-    !in_array($decision, ["approved", "rejected"], true)
+    !in_array($decision, ["pending", "approved", "rejected"], true)
 ) {
     http_response_code(400);
 
@@ -205,7 +205,6 @@ try {
             "approval_status" => $decision
         ]
     ], JSON_UNESCAPED_UNICODE);
-
 } catch (Throwable $e) {
 
     // Rollback transaction on failure

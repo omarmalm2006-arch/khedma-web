@@ -10,19 +10,11 @@ require_once __DIR__ . "/Check_admin.php";
 require_once __DIR__ . "/../config/db.php";
 
 // Get status filter
-$status = $_GET["status"] ?? "rejected";
-
+$status = $_GET["status"] ?? "pending";
 // Validate status
-if (
-    !is_string($status) ||
-    !in_array($status, ["approved", "rejected"], true)
-) {
+if (!is_string($status) || !in_array($status, ["pending", "approved", "rejected", "all"], true)) {
     http_response_code(400);
-
-    exit(json_encode([
-        "success" => false,
-        "message" => "Invalid status"
-    ], JSON_UNESCAPED_UNICODE));
+    exit(json_encode(["success" => false, "message" => "Invalid status"], JSON_UNESCAPED_UNICODE));
 }
 
 try {
@@ -51,11 +43,11 @@ try {
             ON u.id = wp.user_id
          LEFT JOIN categories c
             ON c.id = wp.category_id
-         WHERE wp.approval_status = ?
+         WHERE (? = 'all' OR wp.approval_status = ?)
          ORDER BY wp.created_at DESC"
     );
 
-    $stmt->execute([$status]);
+    $stmt->execute([$status, $status]);
 
     $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -65,7 +57,6 @@ try {
         "csrf_token" => $_SESSION["csrf_token"],
         "data" => $requests
     ], JSON_UNESCAPED_UNICODE);
-
 } catch (PDOException $e) {
 
     // Log database error
