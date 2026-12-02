@@ -1,8 +1,8 @@
 (() => {
     'use strict';
     const API = {
-        profile: '../../backend/worker-profile.php',
-        portfolio: '../../backend/worker-portfolio.php',
+        profile: '../../backend/worker/worker-profile.php',
+        portfolio: '../../backend/worker/worker-portfolio.php',
         csrf: '../../backend/auth/csrf-token.php',
         categories: '../../backend/auth/categories.php',
         logout: '../../backend/auth/logout.php'

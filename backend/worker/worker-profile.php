@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 session_start();
@@ -33,9 +34,34 @@ function workerProfileRequireCsrf(): void
 }
 
 $userId = workerProfileRequireUser();
-require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/../config/db.php';
 
 try {
+    // Check worker approval status before allowing profile access.
+    $approvalStmt = $pdo->prepare("
+        SELECT approval_status
+        FROM worker_profiles
+        WHERE user_id = :user_id
+        LIMIT 1
+    ");
+
+    $approvalStmt->execute([':user_id' => $userId]);
+    $approvalStatus = $approvalStmt->fetchColumn();
+
+    if ($approvalStatus === false) {
+        workerProfileRespond(404, [
+            'success' => false,
+            'message' => 'Worker profile not found.'
+        ]);
+    }
+
+    if ($approvalStatus !== 'approved') {
+        workerProfileRespond(403, [
+            'success' => false,
+            'message' => 'Your account is not approved yet.'
+        ]);
+    }
+
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $stmt = $pdo->prepare("
             SELECT wp.id AS profile_id, wp.category_id, wp.location, wp.address_details,
