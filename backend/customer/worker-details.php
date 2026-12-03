@@ -7,10 +7,14 @@ header('Content-Type: application/json; charset=utf-8');
 
 try {
 
-    // استقبال رقم الفني
-    $worker_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+    // 1. استقبال رقم الفني
+
+    $worker_id = isset($_GET['id'])
+        ? (int) $_GET['id']
+        : 0;
 
     if ($worker_id <= 0) {
+
         http_response_code(400);
 
         echo json_encode([
@@ -21,7 +25,9 @@ try {
         exit;
     }
 
-    // جلب بيانات الفني المعتمد
+
+    // 2. جلب بيانات الفني المعتمد
+
     $sql = "
         SELECT
             wp.id,
@@ -31,7 +37,6 @@ try {
             wp.location,
             wp.experience_years,
             wp.bio,
-            wp.starting_price,
             wp.profile_image
 
         FROM worker_profiles wp
@@ -49,12 +54,16 @@ try {
     ";
 
     $stmt = $pdo->prepare($sql);
+
     $stmt->execute([$worker_id]);
 
     $worker = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // لو الفني مش موجود أو مش معتمد
+
+    // 3. التأكد من وجود الفني واعتماده
+
     if (!$worker) {
+
         http_response_code(404);
 
         echo json_encode([
@@ -65,43 +74,84 @@ try {
         exit;
     }
 
-    // Get worker rating statistics
-$ratingStmt = $pdo->prepare("
-    SELECT
-        AVG(rating) AS average_rating,
-        COUNT(*) AS reviews_count
-    FROM reviews
-    WHERE worker_id = ?
-");
 
-$ratingStmt->execute([$worker_id]);
-$ratingData = $ratingStmt->fetch(PDO::FETCH_ASSOC);
+    // 4. جلب متوسط التقييم وعدد التقييمات
 
+    $ratingStmt = $pdo->prepare("
+        SELECT
+            AVG(rating) AS average_rating,
+            COUNT(*) AS reviews_count
+        FROM reviews
+        WHERE worker_id = ?
+    ");
 
-$reviewsStmt = $pdo->prepare("
-    SELECT
-        u.full_name AS customer_name,
-        r.rating,
-        r.comment,
-        r.created_at
-    FROM reviews r
-    INNER JOIN users u ON r.customer_id = u.id
-    WHERE r.worker_id = ?
-    ORDER BY r.created_at DESC
-");
+    $ratingStmt->execute([$worker_id]);
 
-$reviewsStmt->execute([$worker_id]);
-$reviews = $reviewsStmt->fetchAll(PDO::FETCH_ASSOC);
+    $ratingData = $ratingStmt->fetch(PDO::FETCH_ASSOC);
+
+    $worker['average_rating'] = (float) (
+        $ratingData['average_rating'] ?? 0
+    );
+
+    $worker['reviews_count'] = (int) (
+        $ratingData['reviews_count'] ?? 0
+    );
 
 
-$worker['average_rating'] = (float) ($ratingData['average_rating'] ?? 0);
-$worker['reviews_count'] = (int) ($ratingData['reviews_count'] ?? 0);
-$worker['reviews'] = $reviews;
-    // إرجاع البيانات
+    // 5. جلب مراجعات العملاء
+
+    $reviewsStmt = $pdo->prepare("
+        SELECT
+            u.full_name AS customer_name,
+            r.rating,
+            r.comment,
+            r.created_at
+
+        FROM reviews r
+
+        INNER JOIN users u
+            ON r.customer_id = u.id
+
+        WHERE r.worker_id = ?
+
+        ORDER BY r.created_at DESC
+    ");
+
+    $reviewsStmt->execute([$worker_id]);
+
+    $worker['reviews'] = $reviewsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+    // 6. جلب صور معرض الأعمال
+
+    $portfolioStmt = $pdo->prepare("
+        SELECT
+            id,
+            image_path,
+            caption
+
+        FROM worker_portfolio_images
+
+        WHERE worker_id = ?
+
+        ORDER BY sort_order ASC, created_at DESC
+    ");
+
+    $portfolioStmt->execute([$worker_id]);
+
+    $worker['portfolio_images'] = $portfolioStmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+    // 7. إرجاع بيانات الفني
+
     echo json_encode([
+
         'success' => true,
+
         'worker' => $worker
+
     ], JSON_UNESCAPED_UNICODE);
+
 
 } catch (PDOException $e) {
 
@@ -110,7 +160,13 @@ $worker['reviews'] = $reviews;
     http_response_code(500);
 
     echo json_encode([
+
         'success' => false,
+
         'message' => 'حدث خطأ أثناء جلب بيانات الفني.'
+
     ], JSON_UNESCAPED_UNICODE);
+
 }
+
+?>

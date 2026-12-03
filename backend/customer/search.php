@@ -1,15 +1,14 @@
 
 <?php
 
-// 1. الاتصال بقاعدة البيانات
 require_once __DIR__ . '/../config/db.php';
 
-// تحديد نوع الاستجابة JSON
 header('Content-Type: application/json; charset=utf-8');
 
 try {
 
-    // 2. استقبال بيانات البحث والفلترة
+    // 1. استقبال بيانات البحث والفلترة
+
     $search = isset($_GET['search'])
         ? trim($_GET['search'])
         : '';
@@ -22,29 +21,38 @@ try {
         ? trim($_GET['location'])
         : '';
 
-    $sort = isset($_GET['sort'])
-        ? $_GET['sort']
-        : 'newest';
+    $min_rating = 0;
 
+    if (isset($_GET['min_rating'])) {
 
-    // 3. تحديد ترتيب النتائج
-    switch ($sort) {
+        if (!is_numeric($_GET['min_rating'])) {
+            http_response_code(400);
 
-        case 'price_low':
-            $orderBy = 'wp.starting_price ASC, wp.created_at DESC';
-            break;
+            echo json_encode([
+                'success' => false,
+                'message' => 'قيمة التقييم غير صحيحة.'
+            ], JSON_UNESCAPED_UNICODE);
 
-        case 'price_high':
-            $orderBy = 'wp.starting_price DESC, wp.created_at DESC';
-            break;
+            exit;
+        }
 
-        default:
-            $orderBy = 'wp.created_at DESC';
-            break;
+        $min_rating = (float) $_GET['min_rating'];
+
+        if ($min_rating < 0 || $min_rating > 5) {
+            http_response_code(400);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'التقييم يجب أن يكون بين 0 و 5.'
+            ], JSON_UNESCAPED_UNICODE);
+
+            exit;
+        }
     }
 
 
-    // 4. تجهيز استعلام العمال المعتمدين
+    // 2. تجهيز استعلام العمال المعتمدين ومتوسط التقييم
+
     $sql = "
         SELECT
             wp.id,
@@ -55,8 +63,10 @@ try {
             wp.location,
             wp.experience_years,
             wp.bio,
-            wp.starting_price,
-            wp.profile_image
+            wp.profile_image,
+
+            COALESCE(r.average_rating, 0) AS average_rating,
+            COALESCE(r.reviews_count, 0) AS reviews_count
 
         FROM worker_profiles wp
 
@@ -66,13 +76,24 @@ try {
         INNER JOIN categories c
             ON wp.category_id = c.id
 
+        LEFT JOIN (
+            SELECT
+                worker_id,
+                AVG(rating) AS average_rating,
+                COUNT(*) AS reviews_count
+            FROM reviews
+            GROUP BY worker_id
+        ) r
+            ON r.worker_id = wp.id
+
         WHERE wp.approval_status = 'approved'
     ";
 
     $params = [];
 
 
-    // 5. البحث باسم العامل
+    // 3. البحث باسم العامل فقط
+
     if ($search !== '') {
 
         $sql .= " AND u.full_name LIKE ?";
@@ -81,7 +102,8 @@ try {
     }
 
 
-    // 6. الفلترة حسب المهنة
+    // 4. الفلترة حسب المهنة
+
     if ($category_id > 0) {
 
         $sql .= " AND wp.category_id = ?";
@@ -90,7 +112,8 @@ try {
     }
 
 
-    // 7. الفلترة حسب المنطقة
+    // 5. الفلترة حسب المنطقة
+
     if ($location !== '') {
 
         $sql .= " AND wp.location = ?";
@@ -99,11 +122,23 @@ try {
     }
 
 
-    // 8. ترتيب النتائج
-    $sql .= " ORDER BY " . $orderBy;
+    // 6. الفلترة حسب أقل تقييم
+
+    if ($min_rating > 0) {
+
+        $sql .= " AND COALESCE(r.average_rating, 0) >= ?";
+
+        $params[] = $min_rating;
+    }
 
 
-    // 9. تنفيذ الاستعلام
+    // 7. ترتيب النتائج بالأحدث
+
+    $sql .= " ORDER BY wp.created_at DESC";
+
+
+    // 8. تنفيذ الاستعلام
+
     $stmt = $pdo->prepare($sql);
 
     $stmt->execute($params);
@@ -111,7 +146,8 @@ try {
     $workers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 
-    // 10. جلب المهن المتاحة لقائمة الفلترة
+    // 9. جلب المهن المتاحة لقائمة الفلترة
+
     $categoriesStmt = $pdo->query("
         SELECT id, name
         FROM categories
@@ -122,7 +158,8 @@ try {
     $categories = $categoriesStmt->fetchAll(PDO::FETCH_ASSOC);
 
 
-    // 11. جلب المناطق المتاحة للعمال المعتمدين
+    // 10. جلب المناطق المتاحة للعمال المعتمدين
+
     $locationsStmt = $pdo->query("
         SELECT DISTINCT location
         FROM worker_profiles
@@ -135,7 +172,8 @@ try {
     $locations = $locationsStmt->fetchAll(PDO::FETCH_COLUMN);
 
 
-    // 12. إرجاع النتائج بصيغة JSON
+    // 11. إرجاع النتائج بصيغة JSON
+
     echo json_encode([
 
         'success' => true,
@@ -154,13 +192,10 @@ try {
 
 } catch (PDOException $e) {
 
-    // تسجيل الخطأ في السيرفر
     error_log($e->getMessage());
 
-    // إرجاع كود خطأ HTTP
     http_response_code(500);
 
-    // رسالة خطأ للمستخدم
     echo json_encode([
 
         'success' => false,

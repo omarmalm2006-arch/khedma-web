@@ -16,6 +16,8 @@
     text-decoration: none;
 }
 
+/* Worker Hero */
+
 .worker-hero-card {
     display: flex;
     background: #ffffff;
@@ -33,6 +35,7 @@
     display: flex;
     gap: 24px;
     align-items: center;
+    min-width: 0;
 }
 
 .worker-avatar {
@@ -59,6 +62,10 @@
     background-color: #10b981;
     border: 2px solid #ffffff;
     border-radius: 50%;
+}
+
+.worker-meta {
+    min-width: 0;
 }
 
 .worker-title-badge {
@@ -121,6 +128,43 @@
     color: #f5a623;
 }
 
+/* Favorite Button */
+
+.favorite-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 15px;
+    padding: 9px 15px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #4b5563;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.favorite-btn:hover {
+    border-color: #dc2626;
+    color: #dc2626;
+}
+
+.favorite-btn i {
+    font-size: 15px;
+}
+
+.favorite-btn.liked {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+}
+
+/* Contact Box */
+
 .worker-booking-box {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
@@ -132,30 +176,15 @@
     min-width: 280px;
 }
 
-.price-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-}
-
-.price-label {
-    font-size: 13px;
-    color: #64748b;
-}
-
-.price-amount {
-    font-size: 22px;
-    font-weight: 800;
-    color: #0866c6;
-}
-
 .phone-box {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    border-top: 1px solid #e2e8f0;
-    padding-top: 12px;
+}
+
+.contact-label {
+    font-size: 13px;
+    color: #64748b;
 }
 
 .phone-box strong {
@@ -165,6 +194,46 @@
     text-align: right;
 }
 
+.contact-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.contact-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 12px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.2s ease;
+}
+
+.call-btn {
+    background: #0866c6;
+    color: #ffffff;
+}
+
+.call-btn:hover {
+    background: #05417e;
+}
+
+.whatsapp-btn {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.whatsapp-btn:hover {
+    background: #15803d;
+}
+
+/* Main Details Layout */
+
 .details-content-grid {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
@@ -172,7 +241,8 @@
     align-items: start;
 }
 
-.details-main-column {
+.details-main-column,
+.details-sidebar {
     min-width: 0;
 }
 
@@ -203,6 +273,8 @@
     font-size: 14px;
     line-height: 1.8;
 }
+
+/* Tabs */
 
 .worker-tabs-card {
     padding: 0;
@@ -248,10 +320,32 @@
     display: none;
 }
 
+/* Portfolio */
+
 .portfolio-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 15px;
+}
+
+.portfolio-item {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.portfolio-item img {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.portfolio-item p {
+    padding: 10px 12px;
+    margin: 0;
+    font-size: 13px;
 }
 
 .empty-state {
@@ -263,6 +357,8 @@
     border-radius: 12px;
     font-size: 14px;
 }
+
+/* Reviews */
 
 .reviews-heading {
     display: flex;
@@ -298,45 +394,34 @@
     margin-top: 20px;
 }
 
-.review-card {
+.review-item {
     border: 1px solid #e5e7eb;
     border-radius: 14px;
     padding: 18px;
     background: #ffffff;
 }
 
-.review-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-}
-
-.review-customer-name {
+.review-item h3 {
     color: #111827;
     font-size: 15px;
-    font-weight: 700;
-}
-
-.review-date {
-    color: #9ca3af;
-    font-size: 12px;
-}
-
-.review-stars {
-    color: #f5a623;
-    font-size: 14px;
     margin-bottom: 8px;
 }
 
-.review-comment {
+.review-item .rating-stars {
+    color: #f5a623;
+    font-size: 15px;
+    margin-bottom: 8px;
+    direction: ltr;
+}
+
+.review-item p {
     color: #4b5563;
     font-size: 14px;
     line-height: 1.8;
     margin: 0;
 }
+
+/* Add Review */
 
 .add-review-section {
     border-top: 1px solid #e5e7eb;
@@ -429,6 +514,7 @@
 .review-comment-group textarea::placeholder {
     color: #9ca3af;
 }
+
 #submit-review-btn {
     background: #0866c6;
     color: #ffffff;
@@ -456,9 +542,7 @@
     font-size: 13px;
 }
 
-.details-sidebar {
-    min-width: 0;
-}
+/* Trust Sidebar */
 
 .trust-card h3 {
     font-size: 17px;
@@ -502,7 +586,7 @@
     text-align: center;
     margin-top: 20px;
     padding: 13px;
-    background: #0866c6;
+    background: #16a34a;
     color: #ffffff;
     border-radius: 9px;
     text-decoration: none;
@@ -512,36 +596,10 @@
 }
 
 .request-service-btn:hover {
-    background: #05417e;
+    background: #15803d;
 }
 
-.review-item {
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 18px;
-    background: #ffffff;
-}
-
-.review-item h3 {
-    color: #111827;
-    font-size: 15px;
-    margin-bottom: 8px;
-}
-
-.review-item .rating-stars {
-    color: #f5a623;
-    font-size: 15px;
-    margin-bottom: 8px;
-    direction: ltr;
-}
-
-.review-item p {
-    color: #4b5563;
-    font-size: 14px;
-    line-height: 1.8;
-    margin: 0;
-}
-
+/* Responsive */
 
 @media (max-width: 850px) {
 
@@ -587,6 +645,10 @@
 
     .worker-booking-box {
         padding: 16px;
+    }
+
+    .contact-actions {
+        flex-direction: column;
     }
 
     .details-card {
