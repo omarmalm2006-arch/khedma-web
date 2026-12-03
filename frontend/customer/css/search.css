@@ -17,6 +17,15 @@
     direction: rtl;
 }
 
+.breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    color: #0866c6;
+}
+
 .search-header-title h1 {
     font-size: 32px;
     color: #111;
@@ -68,6 +77,10 @@
     font-size: 13px;
     cursor: pointer;
     text-decoration: underline;
+}
+
+.reset-btn:hover {
+    color: #0866c6;
 }
 
 .filter-group {
@@ -122,10 +135,12 @@
     color: #333;
     text-align: right;
     cursor: pointer;
+    box-sizing: border-box;
 }
 
 .filter-group select:focus {
     border-color: #0866c6;
+    box-shadow: 0 0 0 3px rgba(8, 102, 198, 0.1);
 }
 
 .apply-btn {
@@ -171,35 +186,6 @@
     font-size: 18px;
 }
 
-.sort-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.sort-wrapper select {
-    padding: 8px 16px;
-    border: 1px solid #d1d5db;
-    border-radius: 10px;
-    background-color: #ffffff;
-    font-size: 14px;
-    color: #374151;
-    outline: none;
-    cursor: pointer;
-    text-align: right;
-    transition: all 0.2s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.sort-wrapper select:hover,
-.sort-wrapper select:focus {
-    border-color: #0866c6;
-}
-
-.sort-wrapper select:focus {
-    box-shadow: 0 0 0 3px rgba(8, 102, 198, 0.1);
-}
-
 /* Workers Grid */
 
 .workers-list-grid {
@@ -223,23 +209,6 @@
 .search-worker-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-}
-
-/* Card Top */
-
-.card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.price-tag {
-    font-size: 14px;
-    color: #0866c6;
-}
-
-.price-tag strong {
-    font-weight: bold;
 }
 
 /* Card Body */
@@ -280,6 +249,28 @@
     font-size: 13px;
     color: #9ca3af;
     margin-bottom: 6px;
+}
+
+/* Worker Rating */
+
+.worker-rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 5px;
+    font-size: 12px;
+}
+
+.rating-stars {
+    color: #f5a623;
+    letter-spacing: 1px;
+    font-size: 15px;
+    direction: ltr;
+}
+
+.rating-text {
+    color: #6b7280;
 }
 
 /* Card Footer */

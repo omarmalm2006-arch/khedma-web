@@ -16,6 +16,11 @@ a {
     text-decoration: none;
 }
 
+button {
+    font-family: inherit;
+}
+
+/* Top Bar */
 .top-bar {
     background-color: #eef5fc;
     text-align: center;
@@ -32,6 +37,7 @@ a {
     margin-right: 5px;
 }
 
+/* Navbar */
 header {
     width: 100%;
     background-color: #ffffff;
@@ -106,7 +112,8 @@ header {
     gap: 6px;
 }
 
-.nav-links a.active, .nav-links a:hover {
+.nav-links a.active,
+.nav-links a:hover {
     background-color: #eef5fc;
     color: #0866c6;
 }
@@ -172,6 +179,7 @@ header {
     gap: 6px;
 }
 
+/* Hero Section */
 .hero {
     max-width: 1240px;
     margin: 25px auto;
@@ -343,6 +351,7 @@ header {
     color: #d6e8fc;
 }
 
+/* Shared Sections */
 .section-container {
     max-width: 1240px;
     margin: auto;
@@ -375,6 +384,7 @@ header {
     font-weight: 600;
 }
 
+/* Categories */
 .categories-grid {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -422,6 +432,7 @@ header {
     color: #374151;
 }
 
+/* Workers Section */
 .workers {
     background-color: #f1f6fb;
 }
@@ -448,30 +459,26 @@ header {
     box-shadow: 0 6px 18px rgba(0,0,0,0.05);
 }
 
-.card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.price-text {
-    font-size: 13px;
-    color: #6b7280;
-}
-
-.price-text strong {
-    color: #0866c6;
-    font-size: 15px;
-}
-
+/* Favorite Button */
 .like-btn {
     background: #f9fafb;
     border: 1px solid #e5e7eb;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     color: #9ca3af;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    transition: all 0.2s ease;
+}
+
+.like-btn:hover {
+    color: #ef4444;
+    background: #fff1f2;
+    border-color: #fca5a5;
 }
 
 .like-btn.liked {
@@ -480,6 +487,7 @@ header {
     border-color: #fca5a5;
 }
 
+/* Worker Profile */
 .card-profile {
     display: flex;
     align-items: center;
@@ -491,11 +499,31 @@ header {
     height: 65px;
     border-radius: 50%;
     object-fit: cover;
+    flex: 0 0 65px;
+}
+
+.worker-avatar-placeholder {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    flex: 0 0 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef5fc;
+    color: #0866c6;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.profile-details {
+    min-width: 0;
 }
 
 .profile-details h3 {
     font-size: 16px;
     color: #111;
+    overflow-wrap: anywhere;
 }
 
 .online-dot {
@@ -518,6 +546,27 @@ header {
     color: #9ca3af;
 }
 
+/* Worker Rating */
+.worker-rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.rating-stars {
+    display: inline-flex;
+    gap: 3px;
+    color: #f59e0b;
+    direction: ltr;
+}
+
+.rating-text {
+    color: #6b7280;
+}
+
+/* Worker Experience */
 .card-stats {
     display: flex;
     justify-content: space-between;
@@ -528,8 +577,16 @@ header {
     border-radius: 10px;
 }
 
-.star { color: #f59e0b; }
+.card-stats i {
+    margin-left: 5px;
+    color: #0866c6;
+}
 
+.star {
+    color: #f59e0b;
+}
+
+/* Worker Card Actions */
 .card-action {
     display: flex;
     justify-content: space-between;
@@ -548,6 +605,18 @@ header {
     font-weight: bold;
 }
 
+/* Empty and Loading Messages */
+.home-workers-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 28px 16px;
+    color: #6b7280;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+}
+
+/* CTA */
 .banner-cta {
     padding-bottom: 60px;
 }
@@ -588,39 +657,102 @@ header {
     font-weight: bold;
 }
 
+/* Responsive */
 @media (max-width: 992px) {
-    .hero-container { flex-direction: column; }
-    .hero-content, .hero-image { width: 100%; }
-    .categories-grid { grid-template-columns: repeat(3, 1fr); }
-    .workers-grid { grid-template-columns: 1fr; }
-    .cta-box { flex-direction: column; text-align: center; gap: 20px; }
+    .hero-container {
+        flex-direction: column;
+    }
+
+    .hero-content,
+    .hero-image {
+        width: 100%;
+    }
+
+    .categories-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .workers-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cta-box {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
 }
 
-/* Dynamic workers loaded from the backend */
-.worker-avatar-placeholder {
-    width: 65px;
-    height: 65px;
-    border-radius: 50%;
-    flex: 0 0 65px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #eef5fc;
-    color: #0866c6;
-    font-size: 25px;
-    font-weight: 800;
-}
+@media (max-width: 600px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 15px;
+    }
 
-.home-workers-message {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 28px 16px;
-    color: #6b7280;
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-}
+    .nav-links {
+        gap: 5px;
+        flex-wrap: wrap;
+    }
 
-.worker-card .card-profile img {
-    flex: 0 0 65px;
+    .nav-links a {
+        padding: 6px 9px;
+        font-size: 12px;
+    }
+
+    .nav-left {
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .user-role-toggle {
+        display: none;
+    }
+
+    .hero-content {
+        padding: 30px 20px;
+    }
+
+    .hero-content h1 {
+        font-size: 30px;
+    }
+
+    .hero-features {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .hero-search {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-search-btn {
+        justify-content: center;
+    }
+
+    .hero-image {
+        height: 300px;
+    }
+
+    .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .workers-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-header-flex {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .section-title h2 {
+        font-size: 21px;
+    }
+
+    .cta-box {
+        padding: 25px 18px;
+    }
 }

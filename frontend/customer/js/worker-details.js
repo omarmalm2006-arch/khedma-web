@@ -1,12 +1,27 @@
 
 document.addEventListener("DOMContentLoaded", async function () {
+
     const urlParams = new URLSearchParams(window.location.search);
     const workerId = urlParams.get("id");
 
-    if (!workerId || !/^\d+$/.test(workerId)) {
-        document.querySelector(".worker-details-container").innerHTML =
-            "<h2>رقم الفني غير صحيح.</h2>";
+    const API_BASE = "../../backend/customer/";
+
+    const detailsContainer = document.querySelector(".worker-details-container");
+
+    if (!workerId || !/^\d+$/.test(workerId) || Number(workerId) <= 0) {
+        showPageError("رقم الفني غير صحيح.");
         return;
+    }
+
+    function showPageError(message) {
+        if (!detailsContainer) return;
+
+        detailsContainer.textContent = "";
+
+        const heading = document.createElement("h2");
+        heading.textContent = message;
+
+        detailsContainer.appendChild(heading);
     }
 
     function setText(id, value) {
@@ -18,15 +33,25 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function renderStars(rating) {
-        const value = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+        const value = Math.max(
+            0,
+            Math.min(5, Math.round(Number(rating) || 0))
+        );
 
         return "★".repeat(value) + "☆".repeat(5 - value);
     }
 
     function displayReviews(worker) {
+
         const averageRating = Number(worker.average_rating) || 0;
-        const reviews = Array.isArray(worker.reviews) ? worker.reviews : [];
-        const reviewsCount = Number(worker.reviews_count ?? reviews.length);
+
+        const reviews = Array.isArray(worker.reviews)
+            ? worker.reviews
+            : [];
+
+        const reviewsCount = Number(
+            worker.reviews_count ?? reviews.length
+        );
 
         const averageText = reviewsCount > 0
             ? averageRating.toFixed(1)
@@ -48,131 +73,379 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (!reviewsList) return;
 
-        reviewsList.innerHTML = "";
+        reviewsList.textContent = "";
 
         if (reviews.length === 0) {
+
             const emptyMessage = document.createElement("div");
             emptyMessage.className = "empty-state";
-            emptyMessage.textContent = "لا توجد تقييمات لهذا الفني حتى الآن.";
+            emptyMessage.textContent =
+                "لا توجد تقييمات لهذا الفني حتى الآن.";
+
             reviewsList.appendChild(emptyMessage);
             return;
         }
 
         reviews.forEach(function (review) {
+
             const reviewCard = document.createElement("div");
             reviewCard.className = "review-item";
 
             const reviewerName = document.createElement("h3");
-            reviewerName.textContent = review.customer_name || "عميل";
+            reviewerName.textContent =
+                review.customer_name || "عميل";
 
             const rating = document.createElement("div");
             rating.className = "rating-stars";
             rating.textContent = renderStars(review.rating);
 
             const comment = document.createElement("p");
-            comment.textContent = review.comment || "لم يضف العميل تعليقًا.";
+            comment.textContent =
+                review.comment || "لم يضف العميل تعليقًا.";
 
-            reviewCard.append(reviewerName, rating, comment);
+            reviewCard.append(
+                reviewerName,
+                rating,
+                comment
+            );
+
             reviewsList.appendChild(reviewCard);
         });
     }
 
-    try {
+    // Display worker portfolio images.
+    function displayPortfolio(images) {
+
+        const portfolioList =
+            document.getElementById("portfolio-list");
+
+        if (!portfolioList) return;
+
+        portfolioList.textContent = "";
+
+        if (!Array.isArray(images) || images.length === 0) {
+
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "empty-state";
+            emptyMessage.textContent =
+                "لا توجد أعمال معروضة حاليًا.";
+
+            portfolioList.appendChild(emptyMessage);
+            return;
+        }
+
+        images.forEach(function (item) {
+
+            const imagePath = typeof item === "string"
+                ? item
+                : item.image_path;
+
+            if (!imagePath) return;
+
+            const imageWrapper = document.createElement("div");
+            imageWrapper.className = "portfolio-item";
+
+            const image = document.createElement("img");
+            image.src = imagePath;
+            image.alt = item.caption || "صورة من أعمال الفني";
+            image.loading = "lazy";
+
+            image.onerror = function () {
+                imageWrapper.remove();
+            };
+
+            imageWrapper.appendChild(image);
+
+            if (item.caption) {
+                const caption = document.createElement("p");
+                caption.textContent = item.caption;
+                imageWrapper.appendChild(caption);
+            }
+
+            portfolioList.appendChild(imageWrapper);
+        });
+
+        if (!portfolioList.children.length) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "empty-state";
+            emptyMessage.textContent =
+                "لا توجد أعمال معروضة حاليًا.";
+
+            portfolioList.appendChild(emptyMessage);
+        }
+    }
+
+    // Setup phone and WhatsApp links.
+    function setupContactLinks(phone) {
+
+        const callLink = document.getElementById("worker-call-link");
+        const whatsappLink =
+            document.getElementById("worker-whatsapp-link");
+
+        const sidebarWhatsappLink =
+            document.getElementById("sidebar-whatsapp-link");
+
+        const phoneValue = String(phone || "").trim();
+
+        if (!phoneValue) {
+
+            [callLink, whatsappLink, sidebarWhatsappLink].forEach(link => {
+                if (link) {
+                    link.hidden = true;
+                }
+            });
+
+            return;
+        }
+
+        const phoneDigits = phoneValue.replace(/[^\d+]/g, "");
+
+        if (callLink) {
+            callLink.href = `tel:${phoneDigits}`;
+        }
+
+        // WhatsApp requires an international number without "+".
+        let whatsappNumber = phoneValue.replace(/\D/g, "");
+
+        if (whatsappNumber.startsWith("0")) {
+            whatsappNumber = "20" + whatsappNumber.substring(1);
+        }
+
+        const whatsappUrl =
+            `https://wa.me/${whatsappNumber}`;
+
+        if (whatsappLink) {
+            whatsappLink.href = whatsappUrl;
+        }
+
+        if (sidebarWhatsappLink) {
+            sidebarWhatsappLink.href = whatsappUrl;
+        }
+    }
+
+    // Setup worker favorite button.
+    function setupFavoriteButton() {
+
+        const favoriteButton =
+            document.getElementById("favorite-btn");
+
+        if (!favoriteButton) return;
+
+        favoriteButton.addEventListener("click", function () {
+
+            // Favorite API integration will be added after
+            // reviewing the existing favorites backend files.
+            const message = document.getElementById(
+                "review-form-message"
+            );
+
+            if (message) {
+                message.textContent =
+                    "خاصية المفضلة سيتم ربطها بخدمة الحسابات.";
+            }
+
+        });
+    }
+
+    // Setup tabs.
+    function setupTabs() {
+
+        const tabs = document.querySelectorAll(".worker-tab");
+        const panels = document.querySelectorAll(".worker-tab-panel");
+
+        tabs.forEach(tab => {
+
+            tab.addEventListener("click", function () {
+
+                const selectedPanel = tab.dataset.tab;
+
+                tabs.forEach(item => {
+                    item.classList.remove("active");
+                    item.setAttribute("aria-selected", "false");
+                });
+
+                panels.forEach(panel => {
+                    panel.classList.remove("active");
+                    panel.hidden = true;
+                });
+
+                tab.classList.add("active");
+                tab.setAttribute("aria-selected", "true");
+
+                const panel = document.getElementById(
+                    `${selectedPanel}-panel`
+                );
+
+                if (panel) {
+                    panel.classList.add("active");
+                    panel.hidden = false;
+                }
+
+            });
+
+        });
+    }
+
+    // Submit a review.
+    function setupReviewForm() {
+
+        const reviewForm =
+            document.getElementById("add-review-form");
+
+        if (!reviewForm) return;
+
+        reviewForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const message =
+                document.getElementById("review-form-message");
+
+            const submitButton =
+                document.getElementById("submit-review-btn");
+
+            const selectedRating = reviewForm.querySelector(
+                'input[name="rating"]:checked'
+            );
+
+            const commentInput =
+                document.getElementById("review-comment");
+
+            const comment = commentInput
+                ? commentInput.value.trim()
+                : "";
+
+            if (!selectedRating) {
+                message.textContent = "من فضلك اختار تقييمك للفني.";
+                return;
+            }
+
+            try {
+
+                submitButton.disabled = true;
+                message.textContent = "جاري إرسال التقييم...";
+
+                const response = await fetch(
+                    `${API_BASE}add-review.php`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        credentials: "same-origin",
+                        body: JSON.stringify({
+                            worker_id: workerId,
+                            rating: Number(selectedRating.value),
+                            comment: comment
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "تعذر إرسال التقييم."
+                    );
+                }
+
+                message.textContent =
+                    data.message || "تم إرسال تقييمك بنجاح.";
+
+                reviewForm.reset();
+
+                // Refresh worker details and reviews without reloading.
+                await loadWorkerDetails();
+
+            } catch (error) {
+
+                message.textContent = error.message;
+
+            } finally {
+
+                submitButton.disabled = false;
+
+            }
+
+        });
+    }
+
+    // Load worker details.
+    async function loadWorkerDetails() {
+
         const response = await fetch(
-            `../../backend/customer/worker-details.php?id=${encodeURIComponent(workerId)}`
+            `${API_BASE}worker-details.php?id=${encodeURIComponent(workerId)}`,
+            {
+                credentials: "same-origin"
+            }
         );
 
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(data.message || "تعذر تحميل بيانات الفني.");
+            throw new Error(
+                data.message || "تعذر تحميل بيانات الفني."
+            );
         }
 
         const worker = data.worker;
 
-        document.title = `خدمة | تفاصيل الفني ${worker.full_name}`;
+        document.title =
+            `خدمة | تفاصيل الفني ${worker.full_name || ""}`;
 
         setText("worker-name", worker.full_name);
         setText("breadcrumb-name", worker.full_name);
         setText("worker-job", worker.category_name);
         setText("worker-location", worker.location);
-        setText("worker-experience", worker.experience_years + " سنوات خبرة");
-        setText("sidebar-experience", worker.experience_years + " سنوات");
-        setText("worker-price", worker.starting_price + " ج.م");
-        setText("worker-phone", worker.phone);
-        setText("worker-bio", worker.bio || "لا توجد نبذة متاحة حاليًا.");
 
-        const workerImage = document.getElementById("worker-img");
+        setText(
+            "worker-experience",
+            `${worker.experience_years ?? 0} سنوات خبرة`
+        );
+
+        setText(
+            "sidebar-experience",
+            `${worker.experience_years ?? 0} سنوات`
+        );
+
+        setText("worker-phone", worker.phone);
+        setText(
+            "worker-bio",
+            worker.bio || "لا توجد نبذة متاحة حاليًا."
+        );
+
+        const workerImage =
+            document.getElementById("worker-img");
 
         if (workerImage && worker.profile_image) {
             workerImage.src = worker.profile_image;
         }
 
+        setupContactLinks(worker.phone);
+
         displayReviews(worker);
-        const reviewForm = document.getElementById("add-review-form");
 
-if (reviewForm) {
-    reviewForm.addEventListener("submit", async function (event) {
-        event.preventDefault();
+        displayPortfolio(worker.portfolio_images);
 
-        const message = document.getElementById("review-form-message");
-        const submitButton = document.getElementById("submit-review-btn");
+        return worker;
+    }
 
-        const selectedRating = reviewForm.querySelector(
-            'input[name="rating"]:checked'
-        );
+    try {
 
-        const comment = document.getElementById("review-comment").value.trim();
+        setupTabs();
+        setupFavoriteButton();
+        setupReviewForm();
 
-        if (!selectedRating) {
-            message.textContent = "Please select a rating.";
-            return;
-        }
-
-        try {
-            submitButton.disabled = true;
-            message.textContent = "Submitting review...";
-
-            const response = await fetch(
-                "../../backend/customer/add-review.php",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    credentials: "same-origin",
-                    body: JSON.stringify({
-                        worker_id: workerId,
-                        rating: Number(selectedRating.value),
-                        comment: comment
-                    })
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok || !data.success) {
-                throw new Error(data.message || "Failed to submit review.");
-            }
-
-            message.textContent = data.message;
-
-            reviewForm.reset();
-
-            window.location.reload();
-
-        } catch (error) {
-            message.textContent = error.message;
-        } finally {
-            submitButton.disabled = false;
-        }
-    });
-}
+        await loadWorkerDetails();
 
     } catch (error) {
+
         console.error("Worker details error:", error);
 
-        document.querySelector(".worker-details-container").innerHTML =
-            `<h2>${error.message}</h2>`;
+        showPageError(
+            error.message || "حدث خطأ أثناء تحميل بيانات الفني."
+        );
+
     }
+
 });

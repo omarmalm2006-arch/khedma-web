@@ -1,9 +1,10 @@
+
 document.addEventListener("DOMContentLoaded", function () {
 
     const searchInput = document.getElementById("search-keyword");
     const jobSelect = document.getElementById("job-select");
     const locationSelect = document.getElementById("location-select");
-    const sortSelect = document.getElementById("sort-select");
+    const ratingSelect = document.getElementById("rating-select");
     const applyButton = document.getElementById("apply-filters-btn");
     const resetButton = document.getElementById("reset-filters");
     const workersList = document.getElementById("workers-list");
@@ -15,7 +16,7 @@ document.addEventListener("DOMContentLoaded", function () {
         !searchInput ||
         !jobSelect ||
         !locationSelect ||
-        !sortSelect ||
+        !ratingSelect ||
         !applyButton ||
         !resetButton ||
         !workersList ||
@@ -84,7 +85,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .replace(/ى/g, "ي");
     }
 
-    // Map homepage service links to backend category names.
+    // Map homepage service slugs to backend category names.
     function selectServiceFromUrl() {
 
         if (!selectedService) {
@@ -99,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 "السباكه"
             ],
 
-            electricity: [
+            electrical: [
                 "كهرباء",
                 "كهربائي",
                 "الكهرباء"
@@ -124,54 +125,28 @@ document.addEventListener("DOMContentLoaded", function () {
                 "التكييف"
             ],
 
-            "home-appliance-maintenance": [
+            "appliance-repair": [
                 "صيانه الاجهزه المنزليه",
                 "صيانه اجهزه منزليه",
-                "صيانه الاجهزه",
-                "صيانه عامه"
+                "صيانه الاجهزه"
             ]
 
         };
 
         const aliases = serviceAliases[selectedService];
 
-        // The service key is not recognized.
         if (!aliases) {
             return false;
         }
 
         const normalizedAliases = aliases.map(normalizeArabic);
 
-        // First, try an exact category-name match.
-        let matchedCategory = availableCategories.find(category => {
+        const matchedCategory = availableCategories.find(category => {
             const categoryName = normalizeArabic(category.name);
 
             return normalizedAliases.includes(categoryName);
         });
 
-        // If no exact match, try a controlled partial match.
-        if (!matchedCategory) {
-
-            matchedCategory = availableCategories.find(category => {
-
-                const categoryName = normalizeArabic(category.name);
-
-                if (!categoryName || categoryName.length < 3) {
-                    return false;
-                }
-
-                return normalizedAliases.some(alias => {
-
-                    return categoryName.includes(alias) ||
-                        (alias.length >= 4 && alias.includes(categoryName));
-
-                });
-
-            });
-
-        }
-
-        // Select the matching category ID.
         if (matchedCategory) {
             jobSelect.value = String(matchedCategory.id);
             return jobSelect.value !== "all";
@@ -188,13 +163,14 @@ document.addEventListener("DOMContentLoaded", function () {
         const search = searchInput.value.trim();
         const categoryId = jobSelect.value;
         const location = locationSelect.value;
+        const minRating = ratingSelect.value;
 
         // Search by worker name only.
         if (search) {
             params.append("search", search);
         }
 
-        // Filter by category.
+        // Filter by profession.
         if (categoryId !== "all") {
             params.append("category_id", categoryId);
         }
@@ -204,10 +180,15 @@ document.addEventListener("DOMContentLoaded", function () {
             params.append("location", location);
         }
 
-        // Sorting.
-        params.append("sort", sortSelect.value);
+        // Filter by minimum rating.
+        if (minRating !== "0") {
+            params.append("min_rating", minRating);
+        }
 
-        const response = await fetch(`${API_URL}?${params.toString()}`);
+        const response = await fetch(`${API_URL}?${params.toString()}`, {
+            credentials: "same-origin"
+        });
+
         const data = await response.json();
 
         if (!response.ok || !data.success) {
@@ -217,31 +198,40 @@ document.addEventListener("DOMContentLoaded", function () {
         return data;
     }
 
+    // Create worker rating display.
+    function createRatingDisplay(worker) {
+
+        const ratingContainer = document.createElement("div");
+        ratingContainer.className = "worker-rating";
+
+        const rating = Number(worker.average_rating) || 0;
+        const reviewsCount = Number(worker.reviews_count) || 0;
+
+        const stars = document.createElement("span");
+        stars.className = "rating-stars";
+
+        const roundedRating = Math.round(rating);
+
+        stars.textContent = "★".repeat(roundedRating) +
+            "☆".repeat(5 - roundedRating);
+
+        const ratingText = document.createElement("span");
+        ratingText.className = "rating-text";
+
+        ratingText.textContent = reviewsCount > 0
+            ? `${rating.toFixed(1)} (${reviewsCount} تقييم)`
+            : "لا توجد تقييمات";
+
+        ratingContainer.append(stars, ratingText);
+
+        return ratingContainer;
+    }
+
     // Create worker card.
     function createWorkerCard(worker) {
 
         const card = document.createElement("article");
         card.className = "search-worker-card";
-
-        // Card top.
-        const cardTop = document.createElement("div");
-        cardTop.className = "card-top";
-
-        const priceTag = document.createElement("span");
-        priceTag.className = "price-tag";
-        priceTag.append("يبدأ من ");
-
-        const price = document.createElement("strong");
-
-        price.textContent =
-            worker.starting_price !== null &&
-            worker.starting_price !== undefined &&
-            worker.starting_price !== ""
-                ? `${worker.starting_price} ج.م`
-                : "غير محدد";
-
-        priceTag.appendChild(price);
-        cardTop.appendChild(priceTag);
 
         // Card body.
         const cardBody = document.createElement("div");
@@ -280,15 +270,15 @@ document.addEventListener("DOMContentLoaded", function () {
         locationIcon.className = "fa-solid fa-location-dot";
 
         workerLocation.appendChild(locationIcon);
+        workerLocation.append(" " + (worker.location || "غير محدد"));
 
-        workerLocation.append(
-            " " + (worker.location || "غير محدد")
-        );
+        const ratingDisplay = createRatingDisplay(worker);
 
         cardInfo.append(
             workerName,
             workerJob,
-            workerLocation
+            workerLocation,
+            ratingDisplay
         );
 
         cardBody.appendChild(cardInfo);
@@ -308,7 +298,6 @@ document.addEventListener("DOMContentLoaded", function () {
         cardFooter.appendChild(detailsLink);
 
         card.append(
-            cardTop,
             cardBody,
             cardFooter
         );
@@ -369,7 +358,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
-            // Get filters and workers from backend.
             const initialData = await requestWorkers();
 
             availableCategories =
@@ -378,30 +366,21 @@ document.addEventListener("DOMContentLoaded", function () {
             availableLocations =
                 initialData.filters?.locations || [];
 
-            // Load dropdown options.
             loadCategories();
             loadLocations();
 
-            // Select service from homepage URL.
             const shouldReload = selectServiceFromUrl();
 
             if (selectedService) {
 
                 if (shouldReload) {
-
-                    // Load workers for the selected category.
                     await loadWorkers();
-
                 } else {
-
-                    // Do not search the service name as a worker name.
                     showMessage("الفئة المطلوبة غير متاحة حاليًا.");
-
                 }
 
             } else {
 
-                // Normal search page.
                 displayWorkers(initialData.workers);
 
             }
@@ -417,7 +396,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Apply filters button.
+    // Apply filters.
     applyButton.addEventListener("click", loadWorkers);
 
     // Search when pressing Enter.
@@ -435,8 +414,8 @@ document.addEventListener("DOMContentLoaded", function () {
     // Apply location filter.
     locationSelect.addEventListener("change", loadWorkers);
 
-    // Apply sorting.
-    sortSelect.addEventListener("change", loadWorkers);
+    // Apply rating filter.
+    ratingSelect.addEventListener("change", loadWorkers);
 
     // Reset filters.
     resetButton.addEventListener("click", function () {
@@ -444,7 +423,7 @@ document.addEventListener("DOMContentLoaded", function () {
         searchInput.value = "";
         jobSelect.value = "all";
         locationSelect.value = "all";
-        sortSelect.value = "newest";
+        ratingSelect.value = "0";
 
         loadWorkers();
 
