@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -32,6 +31,7 @@ function respond(
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     respond(405, "Method not allowed.");
 }
+
 // 2. Check CSRF token
 
 $csrfToken = $_POST["csrf_token"] ?? "";
@@ -44,7 +44,7 @@ if (
     respond(403, "Invalid security token. Refresh the page.");
 }
 
-// 2. Get raw input data
+// 3. Get raw input data
 
 $raw = [
     "full_name" => $_POST["full_name"] ?? "",
@@ -58,8 +58,7 @@ $raw = [
     "location" => $_POST["location"] ?? "",
     "experience_years" => $_POST["experience_years"] ?? "0",
     "national_id" => $_POST["national_id"] ?? "",
-    "bio" => $_POST["bio"] ?? "",
-    "starting_price" => $_POST["starting_price"] ?? ""
+    "bio" => $_POST["bio"] ?? ""
 ];
 
 // Validate input types
@@ -89,9 +88,7 @@ $experience = $raw["experience_years"];
 $nationalId = trim($raw["national_id"]);
 $bio = trim($raw["bio"]);
 
-$startingPrice = $raw["starting_price"];
-
-// 3. Validate basic required fields
+// 4. Validate basic required fields
 
 if (
     $fullName === "" ||
@@ -126,6 +123,7 @@ if (
 if (!preg_match('/^\+?[0-9]{10,15}$/D', $phone)) {
     respond(422, "Please enter a valid phone number.");
 }
+
 // Password validation
 
 if (strlen($password) < 8) {
@@ -145,14 +143,14 @@ if ($password !== $confirmPassword) {
     respond(422, "Passwords do not match.");
 }
 
-// 4. Validate role
+// 5. Validate role
 // Public registration cannot create admin accounts.
 
 if (!in_array($role, ["customer", "worker"], true)) {
     respond(422, "Invalid account type.");
 }
 
-// 5. Validate worker information
+// 6. Validate worker information
 
 if ($role === "worker") {
 
@@ -201,23 +199,9 @@ if ($role === "worker") {
     if (mb_strlen($bio) > 10000) {
         respond(422, "Bio is too long.");
     }
-
-    // Starting price validation
-
-    if ($startingPrice !== "") {
-
-        if (
-            !is_numeric($startingPrice) ||
-            !is_finite((float)$startingPrice) ||
-            (float)$startingPrice < 0 ||
-            (float)$startingPrice > 99999999.99
-        ) {
-            respond(422, "Invalid starting price.");
-        }
-    }
 }
 
-// 6. Hash password
+// 7. Hash password
 
 $passwordHash = password_hash(
     $password,
@@ -228,7 +212,7 @@ if ($passwordHash === false) {
     respond(500, "Could not secure the password.");
 }
 
-// 7. Database operations
+// 8. Database operations
 
 $db = null;
 
@@ -242,7 +226,7 @@ try {
 
     $db->beginTransaction();
 
-    // 8. Check worker category
+    // 9. Check worker category
 
     if ($role === "worker") {
 
@@ -268,7 +252,7 @@ try {
         }
     }
 
-    // 9. Insert user
+    // 10. Insert user
 
     $userQuery = "
         INSERT INTO users
@@ -303,7 +287,7 @@ try {
 
     $userId = (int)$db->lastInsertId();
 
-    // 10. Insert worker profile
+    // 11. Insert worker profile
 
     if ($role === "worker") {
 
@@ -315,8 +299,7 @@ try {
                 national_id,
                 location,
                 experience_years,
-                bio,
-                starting_price
+                bio
             )
             VALUES
             (
@@ -325,8 +308,7 @@ try {
                 :national_id,
                 :location,
                 :experience_years,
-                :bio,
-                :starting_price
+                :bio
             )
         ";
 
@@ -338,18 +320,15 @@ try {
             ":national_id" => $nationalId,
             ":location" => $location,
             ":experience_years" => (int)$experience,
-            ":bio" => $bio === "" ? null : $bio,
-            ":starting_price" => $startingPrice === ""
-                ? null
-                : $startingPrice
+            ":bio" => $bio === "" ? null : $bio
         ]);
     }
 
-    // 11. Commit transaction
+    // 12. Commit transaction
 
     $db->commit();
 
-    // 12. Success response
+    // 13. Success response
 
     respond(201, "Account created successfully.", [
 
@@ -365,6 +344,7 @@ try {
             : null
 
     ]);
+
 } catch (PDOException $e) {
 
     // Rollback transaction if needed
@@ -390,6 +370,7 @@ try {
     error_log($e->getMessage());
 
     respond(500, "Something went wrong. Please try again.");
+
 } catch (Throwable $e) {
 
     if ($db !== null && $db->inTransaction()) {
