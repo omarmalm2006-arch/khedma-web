@@ -8,85 +8,25 @@
 
     <title>خدمة | تفاصيل الفني</title>
 
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/workers-details.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="../../css/customer/workers-details.css">
+    <link rel="stylesheet" href="../../css/customer/style.css">
+    <link rel="stylesheet" href="../../css/customer/header.css">
 </head>
 
 <body>
 
-    <header>
-        <nav class="navbar">
-
-            <div class="nav-right">
-                <a href="index.html" class="logo">
-                    <span class="logo-icon">
-                        <img src="assests/icons/logo.svg" alt="logo">
-                    </span>
-
-                    <div class="logo-text">
-                        <span class="brand-name">خدمة</span>
-                        <span class="brand-tagline">كل بيت يستاهل حد أمين</span>
-                    </div>
-                </a>
-            </div>
-
-            <ul class="nav-links">
-                <li>
-                    <a href="index.html">
-                        <i class="fa-solid fa-house"></i>
-                        الرئيسية
-                    </a>
-                </li>
-
-                <li>
-                    <a href="search.html">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        ابحث عن فني
-                    </a>
-                </li>
-
-                <li>
-                    <a href="favorites.html">
-                        <i class="fa-regular fa-heart"></i>
-                        المفضلة
-                    </a>
-                </li>
-            </ul>
-
-            <div class="nav-left">
-                <div class="user-role-toggle">
-                    <span class="role-btn active">عميل</span>
-                    <span class="role-btn">مقدم خدمة</span>
-                    <span class="role-btn">إدارة</span>
-                </div>
-
-                <a href="#" class="icon-btn">
-                    <i class="fa-regular fa-bell"></i>
-                </a>
-
-                <a href="../pages/login.html" class="login-button">
-                    <i class="fa-regular fa-user"></i>
-                    دخول
-                </a>
-            </div>
-
-        </nav>
-    </header>
+    <div id="header-container"></div>
 
     <main class="worker-details-container">
 
-        <!-- Breadcrumb -->
         <div class="breadcrumb">
             <a href="index.html">الرئيسية</a> /
             <a href="search.html">البحث</a> /
             <span id="breadcrumb-name">تفاصيل الفني</span>
         </div>
 
-        <!-- Worker Information -->
         <section class="worker-hero-card">
 
             <div class="worker-hero-info">
@@ -94,7 +34,7 @@
                 <div class="worker-avatar">
                     <img
                         id="worker-img"
-                        src="assests/images/كهربائي.jpeg"
+                        src="../../assets/customer/images/كهربائي.jpeg"
                         alt="صورة الفني">
 
                     <span class="online-indicator"></span>
@@ -125,7 +65,6 @@
                         </span>
                     </div>
 
-                    <!-- Worker Rating Summary -->
                     <div class="worker-rating-summary">
 
                         <strong id="worker-rating-average">--</strong>
@@ -138,23 +77,10 @@
 
                     </div>
 
-                    <!-- Favorite Button -->
-                    <button
-                        type="button"
-                        id="favorite-btn"
-                        class="favorite-btn"
-                        aria-label="إضافة إلى المفضلة">
-
-                        <i class="fa-regular fa-heart"></i>
-                        إضافة إلى المفضلة
-
-                    </button>
-
                 </div>
 
             </div>
 
-            <!-- Contact Information -->
             <div class="worker-booking-box">
 
                 <div class="phone-box">
@@ -193,15 +119,12 @@
 
         </section>
 
-        <!-- Main Details Layout -->
         <div class="details-content-grid">
 
-            <!-- Main Column -->
             <div class="details-main-column">
 
                 <section class="details-card worker-tabs-card">
 
-                    <!-- Tabs Navigation -->
                     <div class="worker-tabs" role="tablist">
 
                         <button
@@ -245,7 +168,6 @@
 
                     </div>
 
-                    <!-- About Panel -->
                     <div
                         class="worker-tab-panel active"
                         id="about-panel"
@@ -263,7 +185,6 @@
 
                     </div>
 
-                    <!-- Portfolio Panel -->
                     <div
                         class="worker-tab-panel"
                         id="portfolio-panel"
@@ -286,7 +207,6 @@
 
                     </div>
 
-                    <!-- Reviews Panel -->
                     <div
                         class="worker-tab-panel"
                         id="reviews-panel"
@@ -312,7 +232,6 @@
                             لا توجد تقييمات بعد.
                         </p>
 
-                        <!-- Reviews List -->
                         <div id="reviews-list" class="reviews-list">
 
                             <div id="reviews-empty" class="empty-state">
@@ -321,7 +240,6 @@
 
                         </div>
 
-                        <!-- Add Review Form -->
                         <section class="add-review-section">
 
                             <h3>
@@ -420,7 +338,6 @@
 
             </div>
 
-            <!-- Sidebar -->
             <aside class="details-sidebar">
 
                 <section class="details-card trust-card">
@@ -468,11 +385,16 @@
         </div>
 
     </main>
+     <div id="footer-container"></div>
 
-    <div id="footer"></div>
-
-    <script src="js/footer.js"></script>
-    <script src="js/worker-details.js"></script>
-
+<script>
+    fetch("../footer.html")
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById("footer-container").innerHTML = data;
+        });
+</script>
+    <script src="../../js/customer/worker-details.js"></script>
+    <script src="../../js/customer/header.js"></script>
 </body>
 </html>
