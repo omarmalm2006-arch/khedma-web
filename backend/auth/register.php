@@ -1,51 +1,19 @@
+
 <?php
 
-session_start();
+require_once __DIR__ . "/../middleware/auth.php";
 
 header("Content-Type: application/json; charset=UTF-8");
 
-require_once __DIR__ . "/../config/db.php";
-
-// Helper function for JSON responses
-function respond(
-    int $status,
-    string $message,
-    array $data = []
-): void {
-
-    http_response_code($status);
-
-    echo json_encode(
-        array_merge([
-            "success" => $status >= 200 && $status < 300,
-            "message" => $message
-        ], $data),
-        JSON_UNESCAPED_UNICODE
-    );
-
-    exit;
-}
-
 // 1. Allow POST requests only
-
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    respond(405, "Method not allowed.");
+    authJsonResponse(405, "Method not allowed.");
 }
 
-// 2. Check CSRF token
-
-$csrfToken = $_POST["csrf_token"] ?? "";
-
-if (
-    !isset($_SESSION["csrf_token"]) ||
-    !is_string($csrfToken) ||
-    !hash_equals($_SESSION["csrf_token"], $csrfToken)
-) {
-    respond(403, "Invalid security token. Refresh the page.");
-}
+// 2. Validate CSRF token
+requireCsrfToken();
 
 // 3. Get raw input data
-
 $raw = [
     "full_name" => $_POST["full_name"] ?? "",
     "email" => $_POST["email"] ?? "",
@@ -62,16 +30,13 @@ $raw = [
 ];
 
 // Validate input types
-
 foreach ($raw as $value) {
-
     if (!is_string($value)) {
-        respond(422, "Invalid input data.");
+        authJsonResponse(422, "Invalid input data.");
     }
 }
 
 // Clean input data
-
 $fullName = trim($raw["full_name"]);
 $email = strtolower(trim($raw["email"]));
 $phone = trim($raw["phone"]);
@@ -89,7 +54,6 @@ $nationalId = trim($raw["national_id"]);
 $bio = trim($raw["bio"]);
 
 // 4. Validate basic required fields
-
 if (
     $fullName === "" ||
     $email === "" ||
@@ -97,137 +61,123 @@ if (
     $password === "" ||
     $confirmPassword === ""
 ) {
-    respond(422, "Please fill in all required fields.");
+    authJsonResponse(422, "Please fill in all required fields.");
 }
 
 // Full name validation
-
 if (
     mb_strlen($fullName) < 3 ||
     mb_strlen($fullName) > 120
 ) {
-    respond(422, "Name must be between 3 and 120 characters.");
+    authJsonResponse(422, "Name must be between 3 and 120 characters.");
 }
 
 // Email validation
-
 if (
     strlen($email) > 190 ||
     !filter_var($email, FILTER_VALIDATE_EMAIL)
 ) {
-    respond(422, "Please enter a valid email address.");
+    authJsonResponse(422, "Please enter a valid email address.");
 }
 
 // Phone validation
-
 if (!preg_match('/^\+?[0-9]{10,15}$/D', $phone)) {
-    respond(422, "Please enter a valid phone number.");
+    authJsonResponse(422, "Please enter a valid phone number.");
 }
 
 // Password validation
-
 if (strlen($password) < 8) {
-    respond(422, "Password must be at least 8 characters.");
+    authJsonResponse(422, "Password must be at least 8 characters.");
 }
 
 if (
     !preg_match('/[A-Za-z]/', $password) ||
     !preg_match('/[0-9]/', $password)
 ) {
-    respond(422, "Password must contain letters and numbers.");
+    authJsonResponse(422, "Password must contain letters and numbers.");
 }
 
 // Confirm password
-
 if ($password !== $confirmPassword) {
-    respond(422, "Passwords do not match.");
+    authJsonResponse(422, "Passwords do not match.");
 }
 
 // 5. Validate role
 // Public registration cannot create admin accounts.
-
 if (!in_array($role, ["customer", "worker"], true)) {
-    respond(422, "Invalid account type.");
+    authJsonResponse(422, "Invalid account type.");
 }
 
 // 6. Validate worker information
-
 if ($role === "worker") {
 
     // Category validation
-
     if (
         !ctype_digit($categoryId) ||
         (int)$categoryId < 1
     ) {
-        respond(422, "Please select a valid service category.");
+        authJsonResponse(422, "Please select a valid service category.");
     }
 
     // Location validation
-
     if (
         $location === "" ||
         mb_strlen($location) > 120
     ) {
-        respond(422, "Please enter your location.");
+        authJsonResponse(422, "Please enter your location.");
     }
 
     // Experience validation
-
     if (
         !ctype_digit($experience) ||
         (int)$experience > 80
     ) {
-        respond(422, "Invalid experience years.");
+        authJsonResponse(422, "Invalid experience years.");
     }
 
     // Egyptian National ID validation
-
     if ($nationalId === "") {
-        respond(422, "National ID is required for workers.");
+        authJsonResponse(422, "National ID is required for workers.");
     }
 
     if (!preg_match('/^[0-9]{14}$/D', $nationalId)) {
-        respond(
+        authJsonResponse(
             422,
             "National ID must contain exactly 14 digits."
         );
     }
 
     // Bio validation
-
     if (mb_strlen($bio) > 10000) {
-        respond(422, "Bio is too long.");
+        authJsonResponse(422, "Bio is too long.");
     }
 }
 
 // 7. Hash password
-
 $passwordHash = password_hash(
     $password,
     PASSWORD_DEFAULT
 );
 
 if ($passwordHash === false) {
-    respond(500, "Could not secure the password.");
+    authJsonResponse(500, "Could not secure the password.");
 }
 
-// 8. Database operations
+// 8. Database connection
+require_once __DIR__ . "/../config/db.php";
 
+// 9. Database operations
 $db = null;
 
 try {
 
     // Reuse PDO connection from db.php
-
     $db = $pdo;
 
     // Start transaction
-
     $db->beginTransaction();
 
-    // 9. Check worker category
-
+    // 10. Check worker category
     if ($role === "worker") {
 
         $categoryQuery = "
@@ -248,12 +198,11 @@ try {
 
             $db->rollBack();
 
-            respond(422, "Selected category is not available.");
+            authJsonResponse(422, "Selected category is not available.");
         }
     }
 
-    // 10. Insert user
-
+    // 11. Insert user
     $userQuery = "
         INSERT INTO users
         (
@@ -284,11 +233,9 @@ try {
     ]);
 
     // Get new user ID
-
     $userId = (int)$db->lastInsertId();
 
-    // 11. Insert worker profile
-
+    // 12. Insert worker profile
     if ($role === "worker") {
 
         $workerQuery = "
@@ -324,13 +271,11 @@ try {
         ]);
     }
 
-    // 12. Commit transaction
-
+    // 13. Commit transaction
     $db->commit();
 
-    // 13. Success response
-
-    respond(201, "Account created successfully.", [
+    // 14. Success response
+    authJsonResponse(201, "Account created successfully.", [
 
         "user" => [
             "id" => $userId,
@@ -344,24 +289,20 @@ try {
             : null
 
     ]);
-
 } catch (PDOException $e) {
 
     // Rollback transaction if needed
-
     if ($db !== null && $db->inTransaction()) {
         $db->rollBack();
     }
 
     // Duplicate entry
-
     if (
         $e->getCode() === "23000" &&
         isset($e->errorInfo[1]) &&
         (int)$e->errorInfo[1] === 1062
     ) {
-
-        respond(
+        authJsonResponse(
             409,
             "Email, phone, or national ID is already registered."
         );
@@ -369,8 +310,7 @@ try {
 
     error_log($e->getMessage());
 
-    respond(500, "Something went wrong. Please try again.");
-
+    authJsonResponse(500, "Something went wrong. Please try again.");
 } catch (Throwable $e) {
 
     if ($db !== null && $db->inTransaction()) {
@@ -379,5 +319,5 @@ try {
 
     error_log($e->getMessage());
 
-    respond(500, "Something went wrong. Please try again.");
+    authJsonResponse(500, "Something went wrong. Please try again.");
 }
