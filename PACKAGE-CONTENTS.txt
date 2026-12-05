@@ -1,0 +1,6 @@
+HARBY TASK PACKAGE
+
+Included: worker dashboard frontend (HTML/CSS/JS), worker profile read/update API, worker portfolio upload/delete API, upload-directory .htaccess, Aiven db.example.php, and task README.
+Not included: Moaz registration/status endpoints, Team 1 login/session endpoints, Team 4 admin approval endpoints, and the rest of the customer/site project. These remain in the main repository / other team tasks.
+
+The portfolio API uses worker_portfolio_images.worker_id -> worker_profiles.id, as observed in the shared Aiven schema. Do not execute the reference SQL against the existing shared database.

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Khedma | تفاصيل العامل</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../style/admin/worker-details.css">
+    <script src="../js/admin/worker-details.js" defer></script>
+</head>
+
+<body>
+
+    <header class="dashboard-header">
+        <h1 class="logo">khedma</h1>
+
+        <nav class="nav-menu">
+            <a href="admin-dashboard.html" class="nav-link">
+                لوحة التحكم
+            </a>
+        </nav>
+    </header>
+
+    <main class="details-main">
+
+        <section class="welcome-section">
+            <h2 class="page-title">تفاصيل طلب العامل</h2>
+            <p class="page-desc">
+                مراجعة بيانات العامل واتخاذ قرار بشأن طلب التسجيل
+            </p>
+        </section>
+
+        <section class="data-section">
+
+            <h3 class="section-title">البيانات الشخصية</h3>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span class="detail-term">اسم العامل</span>
+                    <span class="detail-value" id="worker-name">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-term">رقم الهاتف</span>
+                    <span class="detail-value" id="worker-phone">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-term">البريد الإلكتروني</span>
+                    <span class="detail-value" id="worker-email">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-term">المهنة</span>
+                    <span class="detail-value" id="worker-profession">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-term">المنطقة</span>
+                    <span class="detail-value" id="worker-address">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-term">سنوات الخبرة</span>
+                    <span class="detail-value" id="worker-experience">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-term">حالة الطلب</span>
+                    <span class="detail-value" id="worker-status">-</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-term">ملاحظات الأدمن</span>
+                    <span class="detail-value" id="worker-note">-</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="action-section">
+
+            <h3 class="section-title">اتخاذ القرار</h3>
+
+            <label for="admin-note">ملاحظات القرار:</label>
+
+            <textarea id="admin-note" placeholder="اكتب ملاحظاتك هنا..." rows="4"></textarea>
+
+            <div class="action-buttons">
+                <button type="button" id="accept-btn" class="action-btn accept-btn">
+                    قبول الطلب
+                </button>
+
+                <button type="button" id="reject-btn" class="action-btn reject-btn">
+                    رفض الطلب
+                </button>
+
+                <button type="button" id="pending-btn" class="action-btn pending-btn">
+                    إرجاع إلى قيد المراجعة
+                </button>
+            </div>
+
+            <p id="action-message" class="action-message"></p>
+
+        </section>
+
+        <div class="back-section">
+            <a href="worker-requests.html" class="back-btn">
+                العودة إلى طلبات العمال
+            </a>
+        </div>
+
+    </main>
+
+</body>
+
+</html>
