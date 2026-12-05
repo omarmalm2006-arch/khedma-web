@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khedma - خدماتك بسهولة</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../../css/customer/style.css">
+    <link rel="stylesheet" href="../../css/customer/search.css">
+    <link rel="stylesheet" href="../../css/customer/header.css">
+</head>
+
+<body>
+
+    <div id="header-container"></div>
+
+    <main class="search-page-container">
+
+        <div class="search-header-title">
+            <p class="breadcrumb">
+                <a href="index.html">الرئيسية</a> / البحث
+            </p>
+
+            <h1>ابحث عن فني</h1>
+
+            <p class="subtitle">
+                ابحث باسم الفني وحدد الخدمة والمكان والتقييم المناسب ليك.
+            </p>
+        </div>
+
+        <div class="search-layout">
+
+            <aside class="filters-sidebar">
+
+                <div class="filter-header">
+                    <h3>
+                        <i class="fa-solid fa-sliders"></i>
+                        الفلاتر
+                    </h3>
+
+                    <button
+                        type="button"
+                        id="reset-filters"
+                        class="reset-btn">
+                        إعادة الضبط
+                    </button>
+                </div>
+
+                <div class="filter-group">
+                    <label for="search-keyword">اسم الفني</label>
+
+                    <div class="search-input-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        <input
+                            type="text"
+                            id="search-keyword"
+                            placeholder="ابحث باسم العامل"
+                            aria-label="البحث باسم الفني">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="job-select">نوع الخدمة</label>
+
+                    <select id="job-select">
+                        <option value="all">كل الخدمات</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="location-select">المكان</label>
+
+                    <select id="location-select">
+                        <option value="all">كل المناطق</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="rating-select">الحد الأدنى للتقييم</label>
+
+                    <select id="rating-select">
+                        <option value="0">كل التقييمات</option>
+                        <option value="1">⭐ 1 نجمة فأكثر</option>
+                        <option value="2">⭐ 2 نجوم فأكثر</option>
+                        <option value="3">⭐ 3 نجوم فأكثر</option>
+                        <option value="4">⭐ 4 نجوم فأكثر</option>
+                        <option value="5">⭐ 5 نجوم فقط</option>
+                    </select>
+                </div>
+
+                <button
+                    type="button"
+                    id="apply-filters-btn"
+                    class="apply-btn">
+                    عرض النتائج
+                </button>
+
+            </aside>
+
+            <section class="results-section">
+
+                <div class="results-header">
+
+                    <span class="results-count">
+                        <strong id="count-number">0</strong>
+                        فنيين متاحين لخدمتك
+                    </span>
+
+                </div>
+
+                <div
+                    class="workers-list-grid"
+                    id="workers-list"
+                    aria-live="polite">
+
+                    <p id="workers-message">
+                        جاري تحميل الفنيين...
+                    </p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script src="../../js/customer/search.js"></script>
+    <script src="../../js/customer/header.js"></script>
+</body>
+</html>
