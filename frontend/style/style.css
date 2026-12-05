@@ -586,3 +586,78 @@ body {
         padding: 20px 16px;
     }
 }
+
+/* Keep login-page scrolling inside the form when the viewport is short. */
+.login-page {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+.login-page .site-header,
+.login-page #site-footer {
+    flex: 0 0 auto;
+}
+.login-page .main-content {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 0;
+}
+.login-page .login-form-container {
+    min-height: 0;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #aabbd2 transparent;
+}
+.login-page .login-form-container > * {
+    flex-shrink: 0;
+}
+@media (max-width: 900px) {
+    .login-page .right-section {
+        flex: 0 0 32%;
+        min-height: 0;
+    }
+    .login-page .login-form-container {
+        flex: 1 1 0;
+    }
+}
+
+@media (min-width: 901px) and (min-height: 600px) {
+    .login-page,
+    .register-page {
+        --page-gap: clamp(20px, 4.5vh, 48px);
+    }
+    .login-page .main-content,
+    .register-page .main-content {
+        width: 91%;
+    }
+    .login-page .right-section,
+    .register-page .right-section,
+    .login-page .login-form-container,
+    .register-page .login-form-container {
+        width: 50%;
+    }
+    .login-page .khedma-footer,
+    .register-page .khedma-footer {
+        padding: 7px 18px 6px;
+    }
+    .login-page .footer-main,
+    .register-page .footer-main {
+        padding-bottom: 4px;
+    }
+    .login-page .footer-socials,
+    .register-page .footer-socials {
+        margin-top: 4px;
+    }
+    .login-page .social-link,
+    .register-page .social-link {
+        width: 28px;
+        height: 28px;
+    }
+    .login-page .footer-bottom,
+    .register-page .footer-bottom {
+        padding-top: 5px;
+    }
+}
