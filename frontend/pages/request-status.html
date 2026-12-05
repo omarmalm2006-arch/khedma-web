@@ -4,34 +4,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title> خدمة</title>
-
+    <title>خدمة - حالة الطلب</title>
+    
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="request-status.css">
+    <link rel="stylesheet" href="../style/request-status.css">
+
 </head>
 <body>
 
     <header class="navbar">
-        <a class="brand" href="index.html">
-       <img src="assets/logo.svg" alt="Khedma Logo">
-</a>
+
+        <!-- Logo -->
+        <a class="brand" href="../index.html">
+            <img src="../assets/icon/logo.svg" alt="Khedma Logo">
+
+            <div class="brand-text">
+                <h2>خدمة</h2>
+                <p>كل بيت يستاهل حد أمين</p>
+            </div>
+        </a>
+
+        <!-- Navigation Links -->
         <nav>
-            <a href="index.html">الرئيسية</a>
-            <a href="contact.html">ابحث عن فني</a>
-            <a href="contact.html">تواصل معنا</a>
+            <a href="request-status.html" class="active">
+                حالة الطلب
+            </a>
+
+            <a href="#" class="dashboard-link">
+                لوحة التحكم
+            </a>
         </nav>
+
+        <!-- Profile Icon (independent) -->
+        <a href="../worker/worker-dashboard.html"
+           class="profile-link"
+           title="الملف الشخصي"
+           aria-label="الملف الشخصي">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="20"
+                 height="20"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+            </svg>
+        </a>
+
+        <!-- Logout Button -->
+        <button type="button" id="logoutBtn">
+            تسجيل الخروج
+        </button>
+
     </header>
 
     <main class="page">
-
-        <div class="top-row">
-            <div class="tabs">
-                <a href="worker-register.html">طلب جديد</a>
-                <a href="request-status.html" class="active">حالة الطلب</a>
-            </div>
-
-            
-        </div>
 
         <section class="box">
             <h2 class="small-title">مراحل الموافقة على الطلب</h2>
@@ -39,6 +71,7 @@
         </section>
 
         <section class="box status-box" id="statusBox">
+
             <div class="banner">
                 <div class="banner-icon" id="icon"></div>
 
@@ -54,18 +87,21 @@
             </div>
 
             <div class="body">
+
                 <div class="notice" id="notice">
                     <b id="noticeTitle"></b>
                     <p id="noticeText"></p>
                 </div>
 
                 <div class="summary">
+
                     <div class="summary-head">
                         <b>تفاصيل الطلب المسجل</b>
                         <span id="date"></span>
                     </div>
 
                     <div class="grid">
+
                         <div>
                             <small>اسم العامل</small>
                             <b id="fName"></b>
@@ -95,23 +131,23 @@
                             <small>سعر بداية الخدمة</small>
                             <b id="fPrice" class="green"></b>
                         </div>
+
                     </div>
                 </div>
-
-                <div class="actions" id="actions"></div>
             </div>
         </section>
-    </main>
+</main>
 
-    <footer class="footer">
+<div id="site-footer"></div>
 
-        <span>
-            <a href="#">سياسة الخصوصية</a>
-            <a href="#">الشروط والأحكام</a>
-            <a href="#">المساعدة</a>
-        </span>
-    </footer>
-
-    <script src="request-status.js"></script>
+<script src="../js/request-status.js"></script>
+<script>
+    fetch("./footer.html")
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById("site-footer").innerHTML = html;
+        })
+        .catch(error => console.error("Footer loading error:", error));
+</script>
 </body>
 </html>
