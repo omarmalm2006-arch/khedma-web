@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const urlParams = new URLSearchParams(window.location.search);
     const workerId = urlParams.get("id");
 
-    const API_BASE = "../../backend/customer/";
+    const API_BASE = "../../../backend/customer/";
 
     const detailsContainer = document.querySelector(".worker-details-container");
 
@@ -113,7 +113,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // Display worker portfolio images.
     function displayPortfolio(images) {
 
         const portfolioList =
@@ -175,7 +174,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     }
 
-    // Setup phone and WhatsApp links.
     function setupContactLinks(phone) {
 
         const callLink = document.getElementById("worker-call-link");
@@ -204,7 +202,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             callLink.href = `tel:${phoneDigits}`;
         }
 
-        // WhatsApp requires an international number without "+".
         let whatsappNumber = phoneValue.replace(/\D/g, "");
 
         if (whatsappNumber.startsWith("0")) {
@@ -223,31 +220,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     }
 
-    // Setup worker favorite button.
-    function setupFavoriteButton() {
-
-        const favoriteButton =
-            document.getElementById("favorite-btn");
-
-        if (!favoriteButton) return;
-
-        favoriteButton.addEventListener("click", function () {
-
-            // Favorite API integration will be added after
-            // reviewing the existing favorites backend files.
-            const message = document.getElementById(
-                "review-form-message"
-            );
-
-            if (message) {
-                message.textContent =
-                    "خاصية المفضلة سيتم ربطها بخدمة الحسابات.";
-            }
-
-        });
-    }
-
-    // Setup tabs.
     function setupTabs() {
 
         const tabs = document.querySelectorAll(".worker-tab");
@@ -286,7 +258,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // Submit a review.
     function setupReviewForm() {
 
         const reviewForm =
@@ -354,7 +325,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 reviewForm.reset();
 
-                // Refresh worker details and reviews without reloading.
                 await loadWorkerDetails();
 
             } catch (error) {
@@ -370,7 +340,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // Load worker details.
     async function loadWorkerDetails() {
 
         const response = await fetch(
@@ -409,6 +378,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         );
 
         setText("worker-phone", worker.phone);
+
         setText(
             "worker-bio",
             worker.bio || "لا توجد نبذة متاحة حاليًا."
@@ -433,7 +403,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     try {
 
         setupTabs();
-        setupFavoriteButton();
         setupReviewForm();
 
         await loadWorkerDetails();

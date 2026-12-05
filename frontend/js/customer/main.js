@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const searchInput = document.getElementById("hero-search-input");
     const searchButton = document.getElementById("hero-search-btn");
 
-    const API_URL = "../../backend/customer/search.php";
+    const API_URL = "../../../backend/customer/search.php";
 
     function showMessage(message) {
         if (!workersList) return;
@@ -20,14 +20,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function createWorkerCard(worker) {
+
         const card = document.createElement("article");
         card.className = "worker-card";
 
-        // Worker Profile
         const profile = document.createElement("div");
         profile.className = "card-profile";
 
         if (worker.profile_image) {
+
             const image = document.createElement("img");
             image.src = worker.profile_image;
             image.alt = worker.full_name || "صورة الفني";
@@ -38,8 +39,11 @@ document.addEventListener("DOMContentLoaded", function () {
             };
 
             profile.appendChild(image);
+
         } else {
+
             profile.appendChild(createAvatar(worker.full_name));
+
         }
 
         const details = document.createElement("div");
@@ -64,7 +68,6 @@ document.addEventListener("DOMContentLoaded", function () {
         details.append(name, job, location);
         profile.appendChild(details);
 
-        // Rating
         const ratingContainer = document.createElement("div");
         ratingContainer.className = "worker-rating";
 
@@ -74,10 +77,14 @@ document.addEventListener("DOMContentLoaded", function () {
         const ratingStars = document.createElement("span");
         ratingStars.className = "rating-stars";
 
-        const fullStars = Math.round(ratingValue);
+        const fullStars = Math.round(
+            Math.max(0, Math.min(5, ratingValue))
+        );
 
         for (let i = 1; i <= 5; i++) {
+
             const star = document.createElement("i");
+
             star.className = i <= fullStars
                 ? "fa-solid fa-star"
                 : "fa-regular fa-star";
@@ -94,7 +101,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         ratingContainer.append(ratingStars, ratingText);
 
-        // Experience
         const stats = document.createElement("div");
         stats.className = "card-stats";
 
@@ -115,33 +121,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         stats.appendChild(experience);
 
-        // Actions
         const action = document.createElement("div");
         action.className = "card-action";
 
         const detailsLink = document.createElement("a");
         detailsLink.className = "profile-link";
         detailsLink.textContent = "عرض الملف ←";
-        detailsLink.href = `worker-details.html?id=${encodeURIComponent(worker.id)}`;
 
-        const favoriteButton = document.createElement("button");
-        favoriteButton.type = "button";
-        favoriteButton.className = "like-btn";
-        favoriteButton.setAttribute("aria-label", "إضافة إلى المفضلة");
-        favoriteButton.setAttribute("aria-pressed", "false");
-        favoriteButton.title = "إضافة إلى المفضلة";
+        detailsLink.href =
+            `worker-details.html?id=${encodeURIComponent(worker.id)}`;
 
-        const heartIcon = document.createElement("i");
-        heartIcon.className = "fa-regular fa-heart";
-
-        favoriteButton.appendChild(heartIcon);
-
-        // سيتم ربط الزر بواجهة المفضلة لاحقًا.
-        favoriteButton.addEventListener("click", function () {
-            window.location.href = "../pages/login.html";
-        });
-
-        action.append(detailsLink, favoriteButton);
+        action.appendChild(detailsLink);
 
         card.append(profile, ratingContainer, stats, action);
 
@@ -149,21 +139,28 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function createAvatar(fullName) {
+
         const avatar = document.createElement("div");
         avatar.className = "worker-avatar-placeholder";
         avatar.setAttribute("aria-label", "صورة غير متاحة");
 
         const firstLetter = (fullName || "؟").trim().charAt(0) || "؟";
+
         avatar.textContent = firstLetter;
 
         return avatar;
     }
 
     async function loadHomeWorkers() {
+
         showMessage("جاري تحميل الفنيين...");
 
         try {
-            const response = await fetch(API_URL);
+
+            const response = await fetch(API_URL, {
+                credentials: "same-origin"
+            });
+
             const data = await response.json();
 
             if (!response.ok || !data.success) {
@@ -177,7 +174,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 : [];
 
             if (workers.length === 0) {
-                showMessage("لا يوجد فنيون معتمدون حاليًا. حاول مرة أخرى لاحقًا.");
+                showMessage(
+                    "لا يوجد فنيون معتمدون حاليًا. حاول مرة أخرى لاحقًا."
+                );
                 return;
             }
 
@@ -186,16 +185,18 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
         } catch (error) {
+
             console.error("Homepage workers error:", error);
 
             showMessage(
                 "تعذر الاتصال بالخادم. تأكد من تشغيل السيرفر وحاول مرة أخرى."
             );
+
         }
     }
 
-    // Search by worker name
     function goToSearch() {
+
         const searchValue = searchInput.value.trim();
 
         const destination = searchValue
@@ -206,12 +207,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (searchButton && searchInput) {
+
         searchButton.addEventListener("click", goToSearch);
 
         searchInput.addEventListener("keydown", function (event) {
+
             if (event.key === "Enter") {
                 goToSearch();
             }
+
         });
     }
 
