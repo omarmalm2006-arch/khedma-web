@@ -1,7 +1,6 @@
-
 <?php
 
-session_start();
+require_once __DIR__ . '/../middleware/auth.php';
 
 header("Content-Type: application/json; charset=UTF-8");
 header("Cache-Control: no-store, no-cache, must-revalidate");
@@ -26,24 +25,8 @@ if ($_SERVER["REQUEST_METHOD"] !== "GET") {
     ]);
 }
 
-// 2. Check login session
-if (
-    empty($_SESSION["logged_in"]) ||
-    empty($_SESSION["user_id"])
-) {
-    sendResponse(401, [
-        "success" => false,
-        "message" => "You must login first."
-    ]);
-}
-
-// 3. Check user role
-if (($_SESSION["user_role"] ?? null) !== "worker") {
-    sendResponse(403, [
-        "success" => false,
-        "message" => "Access denied. Workers only."
-    ]);
-}
+// 2. Authenticate and authorize worker
+$userId = requireRole('worker');
 
 // 4. Connect to database
 require_once __DIR__ . "/../config/db.php";
@@ -83,7 +66,7 @@ try {
     $stmt = $pdo->prepare($sql);
 
     $stmt->execute([
-        ":user_id" => $_SESSION["user_id"]
+        ":user_id" => $userId
     ]);
 
     $worker = $stmt->fetch();
