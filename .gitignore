@@ -1,3 +1,5 @@
 # Ignore database credentials
 backend/config/db.php
 backend/config/ca.pem
+backend/uploads/worker-portfolio/*
+!backend/uploads/worker-portfolio/.htaccess

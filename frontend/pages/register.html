@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="register-page">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -151,16 +151,15 @@
         </div>
       </section>
     </main>
+        <div id="site-footer"></div>
 
-    <footer class="site-footer">
-      <p>جميع الحقوق محفوظة <span dir="ltr">© 2026 Khedma</span></p>
-      <ul>
-        <li><a href="#">سياسة الخصوصية</a></li>
-        <li><a href="#">الشروط والأحكام</a></li>
-        <li><a href="#">المساعدة</a></li>
-      </ul>
-    </footer>
-
+<script>
+  fetch("./footer.html")
+    .then(response => response.text())
+    .then(html => {
+      document.getElementById("site-footer").innerHTML = html;
+    });
+</script>
     <script src="../js/register.js"></script>
   </body>
 </html>
