@@ -8,74 +8,18 @@
     <title>خدمة | كل بيت يستاهل حد أمين</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="../../css/customer/style.css">
+    <link rel="stylesheet" href="../../css/customer/header.css">
 </head>
 
 <body>
-
     <div class="top-bar">
         <p>✨ الفني المناسب لبيتك... على بعد خطوة <a href="search.html">اكتشف خدمة</a></p>
     </div>
-
-    <header>
-        <nav class="navbar">
-
-            <div class="nav-right">
-                <a href="index.html" class="logo">
-                    <span class="logo-icon">
-                        <img src="assests/icons/logo.svg" alt="logo">
-                    </span>
-
-                    <div class="logo-text">
-                        <span class="brand-name">خدمة</span>
-                        <span class="brand-tagline">كل بيت يستاهل حد أمين</span>
-                    </div>
-                </a>
-            </div>
-
-            <ul class="nav-links">
-                <li>
-                    <a href="index.html" class="active">
-                        <i class="fa-solid fa-house"></i> الرئيسية
-                    </a>
-                </li>
-
-                <li>
-                    <a href="search.html">
-                        <i class="fa-solid fa-magnifying-glass"></i> ابحث عن فني
-                    </a>
-                </li>
-
-                <li>
-                    <a href="favorites.html">
-                        <i class="fa-regular fa-heart"></i> المفضلة
-                    </a>
-                </li>
-            </ul>
-
-            <div class="nav-left">
-                <div class="user-role-toggle">
-                    <span class="role-btn active">عميل</span>
-                    <span class="role-btn">مقدم خدمة</span>
-                    <span class="role-btn">إدارة</span>
-                </div>
-
-                <a href="#" class="icon-btn">
-                    <i class="fa-regular fa-bell"></i>
-                </a>
-
-                <a href="../pages/login.html" class="login-button">
-                    <i class="fa-regular fa-user"></i> دخول
-                </a>
-            </div>
-
-        </nav>
-    </header>
-
+   <div id="header-container"></div>
+   
     <main>
 
-        <!-- Hero Section -->
         <section class="hero" id="home">
 
             <div class="hero-container">
@@ -98,7 +42,7 @@
                         <small>فنيون معتمدون لخدمتك</small>
                     </div>
 
-                    <img src="assests/images/hero.png" alt="فني خدمة">
+                    <img src="../../assets/img/robot.png" alt="فني خدمة">
 
                 </div>
 
@@ -163,7 +107,6 @@
 
         </section>
 
-        <!-- Categories Section -->
         <section class="categories" id="categories">
 
             <div class="section-container">
@@ -183,7 +126,6 @@
 
                 <div class="categories-grid">
 
-                    <!-- Plumbing -->
                     <a href="search.html?service=plumbing" class="category-card">
                         <div class="icon-box blue-bg">
                             <i class="fa-solid fa-faucet-drip"></i>
@@ -191,7 +133,6 @@
                         <h3>سباكة</h3>
                     </a>
 
-                    <!-- Electricity -->
                     <a href="search.html?service=electrical" class="category-card">
                         <div class="icon-box yellow-bg">
                             <i class="fa-solid fa-bolt"></i>
@@ -199,7 +140,6 @@
                         <h3>كهرباء</h3>
                     </a>
 
-                    <!-- Carpentry -->
                     <a href="search.html?service=carpentry" class="category-card">
                         <div class="icon-box orange-bg">
                             <i class="fa-solid fa-key"></i>
@@ -207,7 +147,6 @@
                         <h3>نجارة</h3>
                     </a>
 
-                    <!-- Painting -->
                     <a href="search.html?service=painting" class="category-card">
                         <div class="icon-box purple-bg">
                             <i class="fa-solid fa-paint-roller"></i>
@@ -215,7 +154,6 @@
                         <h3>نقاشة</h3>
                     </a>
 
-                    <!-- Air Conditioning -->
                     <a href="search.html?service=air-conditioning" class="category-card">
                         <div class="icon-box green-bg">
                             <i class="fa-solid fa-snowflake"></i>
@@ -223,7 +161,6 @@
                         <h3>تكييف</h3>
                     </a>
 
-                    <!-- Home Appliance Maintenance -->
                     <a href="search.html?service=appliance-repair" class="category-card">
                         <div class="icon-box teal-bg">
                             <i class="fa-solid fa-wrench"></i>
@@ -237,7 +174,6 @@
 
         </section>
 
-        <!-- Workers Section -->
         <section class="workers" id="workers">
 
             <div class="section-container">
@@ -263,7 +199,6 @@
 
         </section>
 
-        <!-- CTA Section -->
         <section class="banner-cta">
 
             <div class="section-container">
@@ -281,7 +216,7 @@
                     </div>
 
                     <div class="cta-action">
-                        <a href="../pages/register.html" class="cta-btn">
+                        <a href="../register.html" class="cta-btn">
                             انضم كـفني في خدمة ←
                         </a>
                     </div>
@@ -294,10 +229,7 @@
 
     </main>
 
-    <div id="footer"></div>
-
-    <script src="js/footer.js"></script>
-    <script src="js/main.js"></script>
-
+    <script src="../../js/customer/main.js"></script>
+    <script src="../../js/customer/header.js"></script>
 </body>
 </html>
