@@ -385,7 +385,15 @@
         </div>
 
     </main>
+     <div id="footer-container"></div>
 
+<script>
+    fetch("../footer.html")
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById("footer-container").innerHTML = data;
+        });
+</script>
     <script src="../../js/customer/worker-details.js"></script>
     <script src="../../js/customer/header.js"></script>
 </body>
