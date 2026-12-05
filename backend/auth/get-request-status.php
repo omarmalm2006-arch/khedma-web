@@ -5,35 +5,21 @@ require_once __DIR__ . '/../middleware/auth.php';
 header("Content-Type: application/json; charset=UTF-8");
 header("Cache-Control: no-store, no-cache, must-revalidate");
 
-function sendResponse($statusCode, $data)
-{
-    http_response_code($statusCode);
-
-    echo json_encode(
-        $data,
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-    );
-
-    exit;
-}
-
-// 1. Check HTTP method
+// Check HTTP method
 if ($_SERVER["REQUEST_METHOD"] !== "GET") {
-    sendResponse(405, [
-        "success" => false,
-        "message" => "Method not allowed."
-    ]);
+    header("Allow: GET");
+    authJsonResponse(405, "Method not allowed.");
 }
 
-// 2. Authenticate and authorize worker
+// Authenticate and authorize worker
 $userId = requireRole('worker');
-
-// 4. Connect to database
-require_once __DIR__ . "/../config/db.php";
 
 try {
 
-    // 5. Get logged-in worker data
+    // Connect to database
+    require_once __DIR__ . "/../config/db.php";
+
+    // Get logged-in worker data
     $sql = "
         SELECT
             wp.id AS profile_id,
@@ -69,18 +55,17 @@ try {
         ":user_id" => $userId
     ]);
 
-    $worker = $stmt->fetch();
+    $worker = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // 6. Check if worker profile exists
+    // Check if worker profile exists
     if (!$worker) {
-        sendResponse(404, [
-            "success" => false,
-            "message" => "Worker profile not found."
-        ]);
+        authJsonResponse(404, "Worker profile not found.");
     }
 
-    // 7. Return worker request data
-    sendResponse(200, [
+    // Return worker request data
+    http_response_code(200);
+
+    echo json_encode([
         "success" => true,
         "data" => [
             "request_number" => "REQ-" . $worker["profile_id"],
@@ -99,13 +84,15 @@ try {
             "admin_note" => $worker["admin_note"],
             "created_at" => $worker["created_at"]
         ]
-    ]);
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 } catch (PDOException $e) {
 
     error_log($e->getMessage());
 
-    sendResponse(500, [
-        "success" => false,
-        "message" => "Internal server error."
-    ]);
+    authJsonResponse(500, "Internal server error.");
+} catch (Throwable $e) {
+
+    error_log($e->getMessage());
+
+    authJsonResponse(500, "Something went wrong. Please try again.");
 }
