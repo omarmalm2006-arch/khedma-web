@@ -11,8 +11,9 @@
  */
 
 if (session_status() === PHP_SESSION_NONE) {
-    // Use a browser-session cookie: it expires when the browser session ends.
-    $sessionLifetime = 0;
+    // Keep authenticated sessions for up to 7 days instead of relying on
+    // the hosting provider's short/default PHP session settings.
+    $sessionLifetime = 7 * 24 * 60 * 60;
 
     ini_set('session.gc_maxlifetime', (string) $sessionLifetime);
     ini_set('session.cookie_lifetime', (string) $sessionLifetime);
@@ -25,7 +26,7 @@ if (session_status() === PHP_SESSION_NONE) {
     ) || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
 
     session_set_cookie_params([
-        'lifetime' => 0,
+        'lifetime' => $sessionLifetime,
         'path' => '/',
         'secure' => $isHttps,
         'httponly' => true,
