@@ -25,6 +25,11 @@ try {
                 WHERE sr.client_id = :user_id
                 ORDER BY sr.created_at DESC";
     } else {
+        $approvalStmt = $pdo->prepare("SELECT id FROM worker_profiles WHERE user_id = :user_id AND approval_status = 'approved' LIMIT 1");
+        $approvalStmt->execute([':user_id' => $userId]);
+        if (!$approvalStmt->fetchColumn()) {
+            authJsonResponse(403, 'Approved worker profile required.');
+        }
         $sql = "SELECT
                     sr.id, sr.service_name, sr.service_location,
                     sr.description, sr.status, sr.created_at, sr.updated_at,
