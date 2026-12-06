@@ -44,6 +44,16 @@ document.addEventListener("DOMContentLoaded", async function () {
         const session = await sessionResponse.json();
 
         if (sessionResponse.ok && session.logged_in === true) {
+            if (session.user_role === "customer" && session.user_name) {
+                const greeting = document.createElement("span");
+                greeting.className = "customer-greeting";
+                greeting.innerHTML = '<i class="fa-regular fa-user"></i> أهلاً، ';
+                const customerName = document.createElement("strong");
+                customerName.textContent = session.user_name;
+                greeting.appendChild(customerName);
+                authLink.parentNode.insertBefore(greeting, authLink);
+            }
+
             authLink.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> تسجيل خروج';
             authLink.href = "#logout";
 
