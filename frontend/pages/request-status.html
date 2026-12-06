@@ -4,11 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>خدمة - حالة الطلب</title>
-    
+    <title>Ø®Ø¯Ù…Ø© - Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù„Ø¨</title>
+
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../style/request-status.css">
-
 </head>
 <body>
 
@@ -19,27 +18,27 @@
             <img src="../assets/icon/logo.svg" alt="Khedma Logo">
 
             <div class="brand-text">
-                <h2>خدمة</h2>
-                <p>كل بيت يستاهل حد أمين</p>
+                <h2>Ø®Ø¯Ù…Ø©</h2>
+                <p>ÙƒÙ„ Ø¨ÙŠØª ÙŠØ³ØªØ§Ù‡Ù„ Ø­Ø¯ Ø£Ù…ÙŠÙ†</p>
             </div>
         </a>
 
         <!-- Navigation Links -->
         <nav>
             <a href="request-status.html" class="active">
-                حالة الطلب
+                Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù„Ø¨
             </a>
 
             <a href="worker/worker-dashboard.html" class="dashboard-link">
-                لوحة التحكم
+                Ù„ÙˆØ­Ø© Ø§Ù„ØªØ­ÙƒÙ…
             </a>
         </nav>
 
-        <!-- Profile Icon (independent) -->
+        <!-- Profile Icon -->
         <a href="worker/worker-profile.html"
            class="profile-link"
-           title="الملف الشخصي"
-           aria-label="الملف الشخصي">
+           title="Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ"
+           aria-label="Ø§Ù„Ù…Ù„Ù Ø§Ù„Ø´Ø®ØµÙŠ">
 
             <svg xmlns="http://www.w3.org/2000/svg"
                  width="20"
@@ -58,7 +57,7 @@
 
         <!-- Logout Button -->
         <button type="button" id="logoutBtn">
-            تسجيل الخروج
+            ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬
         </button>
 
     </header>
@@ -66,7 +65,7 @@
     <main class="page">
 
         <section class="box">
-            <h2 class="small-title">مراحل الموافقة على الطلب</h2>
+            <h2 class="small-title">Ù…Ø±Ø§Ø­Ù„ Ø§Ù„Ù…ÙˆØ§ÙÙ‚Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø·Ù„Ø¨</h2>
             <div class="steps" id="steps"></div>
         </section>
 
@@ -82,7 +81,7 @@
                 </div>
 
                 <div class="req-number">
-                    رقم الطلب: <b id="reqNumber"></b>
+                    Ø±Ù‚Ù… Ø§Ù„Ø·Ù„Ø¨: <b id="reqNumber"></b>
                 </div>
             </div>
 
@@ -96,58 +95,46 @@
                 <div class="summary">
 
                     <div class="summary-head">
-                        <b>تفاصيل الطلب المسجل</b>
+                        <b>ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ø·Ù„Ø¨ Ø§Ù„Ù…Ø³Ø¬Ù„</b>
                         <span id="date"></span>
                     </div>
 
                     <div class="grid">
 
                         <div>
-                            <small>اسم العامل</small>
+                            <small>Ø§Ø³Ù… Ø§Ù„Ø¹Ø§Ù…Ù„</small>
                             <b id="fName"></b>
                         </div>
 
                         <div>
-                            <small>المهنة والتخصص</small>
+                            <small>Ø§Ù„Ù…Ù‡Ù†Ø© ÙˆØ§Ù„ØªØ®ØµØµ</small>
                             <b id="fJob" class="blue"></b>
                         </div>
 
                         <div>
-                            <small>رقم الهاتف</small>
+                            <small>Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ</small>
                             <b id="fPhone" dir="ltr"></b>
                         </div>
 
                         <div>
-                            <small>المنطقة</small>
+                            <small>Ø§Ù„Ù…Ù†Ø·Ù‚Ø©</small>
                             <b id="fRegion"></b>
                         </div>
 
                         <div>
-                            <small>سنوات الخبرة</small>
+                            <small>Ø³Ù†ÙˆØ§Øª Ø§Ù„Ø®Ø¨Ø±Ø©</small>
                             <b id="fExp"></b>
                         </div>
-
-                        <div>
-                            <small>سعر بداية الخدمة</small>
-                            <b id="fPrice" class="green"></b>
-                        </div>
-
                     </div>
                 </div>
             </div>
         </section>
-</main>
+    </main>
 
-<div id="site-footer"></div>
+    <div id="site-footer"></div>
 
-<script src="../js/request-status.js"></script>
-<script>
-    fetch("./footer.html")
-        .then(response => response.text())
-        .then(html => {
-            document.getElementById("site-footer").innerHTML = html;
-        })
-        .catch(error => console.error("Footer loading error:", error));
-</script>
+    <script src="../js/request-status.js"></script>
+    <script src="../js/footer.js" data-footer-url="./footer.html"></script>
+
 </body>
 </html>

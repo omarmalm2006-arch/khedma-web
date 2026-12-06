@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
@@ -11,20 +12,46 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="../style/admin/worker-details.css">
-    <script src="../js/admin/worker-details.js" defer></script>
+    <link rel="stylesheet" href="../style/worker-details.css">
+
+    <script src="../js/admin-auth-guard.js" defer></script>
+    <script src="../js/worker-details.js" defer></script>
+    <script src="../js/admin-logout.js" defer></script>
 </head>
 
 <body>
 
     <header class="dashboard-header">
-        <h1 class="logo">khedma</h1>
 
-        <nav class="nav-menu">
+        <a href="admin-dashboard.html" class="header-logo" aria-label="خدمة">
+            <img src="../assets/icon/logo.svg" alt="شعار خدمة" class="brand-icon">
+
+            <span class="brand-info">
+                <span class="brand-name">خدمة</span>
+                <span class="brand-tagline">كل بيت يستاهل حد أمين</span>
+            </span>
+        </a>
+
+        <nav class="nav-menu" aria-label="القائمة الرئيسية">
+
             <a href="admin-dashboard.html" class="nav-link">
                 لوحة التحكم
             </a>
+
+            <a href="worker-requests.html"
+               class="nav-link active"
+               aria-current="page">
+                طلبات العمال
+            </a>
+
         </nav>
+
+        <div class="header-actions">
+            <button type="button" class="logout-btn" id="admin-logout-btn">
+                تسجيل الخروج
+            </button>
+        </div>
+
     </header>
 
     <main class="details-main">
@@ -95,6 +122,7 @@
             <textarea id="admin-note" placeholder="اكتب ملاحظاتك هنا..." rows="4"></textarea>
 
             <div class="action-buttons">
+
                 <button type="button" id="accept-btn" class="action-btn accept-btn">
                     قبول الطلب
                 </button>
@@ -106,20 +134,63 @@
                 <button type="button" id="pending-btn" class="action-btn pending-btn">
                     إرجاع إلى قيد المراجعة
                 </button>
+
             </div>
 
             <p id="action-message" class="action-message"></p>
 
         </section>
 
-        <div class="back-section">
-            <a href="worker-requests.html" class="back-btn">
-                العودة إلى طلبات العمال
-            </a>
-        </div>
-
     </main>
 
-</body>
+    <footer class="khedma-footer" dir="rtl" aria-label="تذييل موقع خدمة">
 
+        <div class="footer-main">
+
+            <section class="footer-brand">
+                <a class="footer-logo" href="admin-dashboard.html">خدمه</a>
+                <p class="footer-description">
+                    خدمات البيت الموثوقة في مكان واحد.
+                </p>
+            </section>
+
+            <section>
+                <h2 class="footer-heading">محتاج مساعدة؟</h2>
+
+                <ul class="footer-links">
+                    <li>
+                        <a href="mailto:khedma@gmail.com">تواصل معانا</a>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="footer-contact">
+                <h2 class="footer-heading">تواصل معانا</h2>
+
+                <p class="footer-description">
+                    يسعدنا تواصلك معانا على فيسبوك أو البريد الإلكتروني.
+                </p>
+
+                <div class="footer-socials" aria-label="قنوات التواصل">
+                    <a class="social-link"
+                       href="https://www.facebook.com/"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       aria-label="فيسبوك">f</a>
+
+                    <a class="social-link"
+                       href="mailto:khedma@gmail.com"
+                       aria-label="البريد الإلكتروني">@</a>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 خدمه. جميع الحقوق محفوظة.</span>
+        </div>
+
+    </footer>
+
+</body>
 </html>

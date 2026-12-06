@@ -1,59 +1,46 @@
 <?php
 
 header("Content-Type: application/json; charset=UTF-8");
+header("Cache-Control: no-store, no-cache, must-revalidate");
 
-// Allow POST requests only
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    http_response_code(405);
+/**
+ * Small helper to keep the response shape identical to the original:
+ * { success: bool, message: string, data?: {...} }
+ */
+function respond(int $status, bool $success, string $message, ?array $data = null): void
+{
+    http_response_code($status);
 
-    exit(json_encode([
-        "success" => false,
-        "message" => "Method not allowed"
-    ], JSON_UNESCAPED_UNICODE));
+    $body = ["success" => $success, "message" => $message];
+
+    if ($data !== null) {
+        $body["data"] = $data;
+    }
+
+    exit(json_encode($body, JSON_UNESCAPED_UNICODE));
 }
 
-// Check admin authentication
+// Only POST requests are allowed
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    respond(405, false, "Method not allowed");
+}
+
+// Shared authentication and authorization ($adminId, $csrfToken)
 require_once __DIR__ . "/Check_admin.php";
 
-// Database connection
+// Validate CSRF token using shared middleware
+requireCsrfToken();
+
 require_once __DIR__ . "/../config/db.php";
 
-// Validate CSRF token
-$csrfToken = $_POST["csrf_token"] ?? "";
-
-if (
-    !is_string($csrfToken) ||
-    !isset($_SESSION["csrf_token"]) ||
-    !is_string($_SESSION["csrf_token"]) ||
-    !hash_equals($_SESSION["csrf_token"], $csrfToken)
-) {
-    http_response_code(403);
-
-    exit(json_encode([
-        "success" => false,
-        "message" => "Invalid CSRF token"
-    ], JSON_UNESCAPED_UNICODE));
-}
-
-// Get request parameters
-$id = $_POST["id"] ?? null;
+// Get request data
+$id       = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT);
 $decision = $_POST["decision"] ?? null;
-$note = $_POST["note"] ?? "";
+$note     = $_POST["note"] ?? "";
 
 // Validate worker profile ID
-$profileId = filter_var($id, FILTER_VALIDATE_INT);
-
-if (
-    $profileId === false ||
-    $profileId === null ||
-    $profileId <= 0
-) {
-    http_response_code(400);
-
-    exit(json_encode([
-        "success" => false,
-        "message" => "Invalid worker ID"
-    ], JSON_UNESCAPED_UNICODE));
+if ($id === false || $id === null || $id <= 0) {
+    respond(400, false, "Invalid worker ID");
 }
 
 // Validate decision
@@ -61,164 +48,88 @@ if (
     !is_string($decision) ||
     !in_array($decision, ["pending", "approved", "rejected"], true)
 ) {
-    http_response_code(400);
-
-    exit(json_encode([
-        "success" => false,
-        "message" => "Invalid decision"
-    ], JSON_UNESCAPED_UNICODE));
+    respond(400, false, "Invalid decision");
 }
 
 // Validate note
 if (!is_string($note)) {
-    http_response_code(400);
-
-    exit(json_encode([
-        "success" => false,
-        "message" => "Note must be a string"
-    ], JSON_UNESCAPED_UNICODE));
+    respond(400, false, "Note must be a string");
 }
 
-// Clean note
 $note = trim($note);
 
-// Validate note length
+// Empty notes are stored as NULL (same as the original behavior)
+$noteToStore = $note === "" ? null : $note;
+
 if (mb_strlen($note, "UTF-8") > 500) {
-    http_response_code(400);
-
-    exit(json_encode([
-        "success" => false,
-        "message" => "Note must not exceed 500 characters"
-    ], JSON_UNESCAPED_UNICODE));
+    respond(400, false, "Note must not exceed 500 characters");
 }
 
-// Require a note when rejecting
+// Rejection requires an admin note
 if ($decision === "rejected" && $note === "") {
-    http_response_code(400);
-
-    exit(json_encode([
-        "success" => false,
-        "message" => "A note is required when rejecting a worker"
-    ], JSON_UNESCAPED_UNICODE));
-}
-
-// Get authenticated admin ID
-$adminId = filter_var(
-    $_SESSION["user_id"],
-    FILTER_VALIDATE_INT
-);
-
-if (
-    $adminId === false ||
-    $adminId === null ||
-    $adminId <= 0
-) {
-    http_response_code(403);
-
-    exit(json_encode([
-        "success" => false,
-        "message" => "Invalid admin session"
-    ], JSON_UNESCAPED_UNICODE));
+    respond(400, false, "A note is required when rejecting a worker");
 }
 
 try {
 
-    // Start transaction
     $pdo->beginTransaction();
 
-    // Lock worker profile to prevent concurrent updates
+    // Lock worker profile during review
     $stmt = $pdo->prepare(
         "SELECT id, approval_status
          FROM worker_profiles
          WHERE id = ?
          FOR UPDATE"
     );
+    $stmt->execute([$id]);
 
-    $stmt->execute([$profileId]);
+    $worker = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $profile = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    // Check if worker profile exists
-    if (!$profile) {
+    if (!$worker) {
         $pdo->rollBack();
-
-        http_response_code(404);
-
-        exit(json_encode([
-            "success" => false,
-            "message" => "Worker profile not found"
-        ], JSON_UNESCAPED_UNICODE));
+        respond(404, false, "Worker profile not found");
     }
 
-    // Reject if the worker already has this status
-    if ($profile["approval_status"] === $decision) {
+    // Prevent updating with the same status
+    if ($worker["approval_status"] === $decision) {
         $pdo->rollBack();
-
-        http_response_code(409);
-
-        exit(json_encode([
-            "success" => false,
-            "message" => "Worker already has this status"
-        ], JSON_UNESCAPED_UNICODE));
+        respond(409, false, "Worker already has this status");
     }
 
-    // Update worker approval status
-    $updateStmt = $pdo->prepare(
+    // Update worker profile status
+    $stmt = $pdo->prepare(
         "UPDATE worker_profiles
-         SET approval_status = ?,
-             admin_note = ?,
-             reviewed_by = ?,
-             reviewed_at = NOW()
+         SET
+            approval_status = ?,
+            admin_note = ?,
+            reviewed_by = ?,
+            reviewed_at = NOW()
          WHERE id = ?"
     );
+    $stmt->execute([$decision, $noteToStore, $adminId, $id]);
 
-    $updateStmt->execute([
-        $decision,
-        $note === "" ? null : $note,
-        $adminId,
-        $profileId
-    ]);
-
-    // Insert review history
-    $reviewStmt = $pdo->prepare(
+    // Save review in audit log
+    $stmt = $pdo->prepare(
         "INSERT INTO worker_application_reviews
-         (worker_id, admin_id, decision, note)
+            (worker_id, admin_id, decision, note)
          VALUES (?, ?, ?, ?)"
     );
+    $stmt->execute([$id, $adminId, $decision, $noteToStore]);
 
-    $reviewStmt->execute([
-        $profile["id"],
-        $adminId,
-        $decision,
-        $note === "" ? null : $note
-    ]);
-
-    // Commit transaction
     $pdo->commit();
 
-    // Return success response
-    echo json_encode([
-        "success" => true,
-        "message" => "Worker status updated successfully",
-        "data" => [
-            "worker_id" => (int) $profile["id"],
-            "approval_status" => $decision
-        ]
-    ], JSON_UNESCAPED_UNICODE);
+    respond(200, true, "Worker status updated successfully", [
+        "worker_id"       => (int) $worker["id"],
+        "approval_status" => $decision
+    ]);
+
 } catch (Throwable $e) {
 
-    // Rollback transaction on failure
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
-    // Log error without exposing database details
     error_log("Update Worker Status Error: " . $e->getMessage());
 
-    http_response_code(500);
-
-    echo json_encode([
-        "success" => false,
-        "message" => "Server error"
-    ], JSON_UNESCAPED_UNICODE);
+    respond(500, false, "Server error");
 }

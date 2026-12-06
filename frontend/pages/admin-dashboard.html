@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Khedma | لوحة تحكم الأدمن</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../style/admin-dashboard.css">
+
+    <script src="../js/admin-auth-guard.js" defer></script>
+    <script src="../js/admin-logout.js" defer></script>
+    <script src="../js/admin-dashboard.js" defer></script>
+</head>
+
+<body>
+
+    <header class="dashboard-header">
+
+        <a href="admin-dashboard.html" class="header-logo" aria-label="خدمة">
+            <img src="../assets/icon/logo.svg" alt="شعار خدمة" class="brand-icon">
+
+            <span class="brand-info">
+                <span class="brand-name">خدمة</span>
+                <span class="brand-tagline">كل بيت يستاهل حد أمين</span>
+            </span>
+        </a>
+
+        <nav class="nav-menu" aria-label="القائمة الرئيسية">
+
+            <a href="admin-dashboard.html"
+               class="nav-link active"
+               aria-current="page">
+                لوحة التحكم
+            </a>
+
+            <a href="worker-requests.html" class="nav-link">
+                طلبات العمال
+            </a>
+
+        </nav>
+
+        <div class="header-actions">
+            <button type="button"
+                    class="logout-btn"
+                    id="admin-logout-btn">
+                تسجيل الخروج
+            </button>
+        </div>
+
+    </header>
+
+    <main class="dashboard-main">
+
+        <section class="welcome-section">
+            <h2 class="section-title">لوحة تحكم خدمة</h2>
+            <p class="section-desc">مرحباً بك في لوحة إدارة خدمة</p>
+        </section>
+
+        <section class="summary-section">
+            <h2 class="section-title">ملخص الطلبات</h2>
+
+            <div class="cards-grid">
+
+                <article class="summary-card" id="total-requests-card">
+                    <h3 class="card-title">إجمالي الطلبات المسجلة</h3>
+                    <p class="card-value" id="total-requests-count">0</p>
+                </article>
+
+                <article class="summary-card" id="pending-requests-card">
+                    <h3 class="card-title">طلبات معلقة</h3>
+                    <p class="card-value" id="pending-requests-count">0</p>
+                </article>
+
+                <article class="summary-card" id="accepted-requests-card">
+                    <h3 class="card-title">طلبات مقبولة</h3>
+                    <p class="card-value" id="accepted-requests-count">0</p>
+                </article>
+
+                <article class="summary-card" id="rejected-requests-card">
+                    <h3 class="card-title">طلبات مرفوضة</h3>
+                    <p class="card-value" id="rejected-requests-count">0</p>
+                </article>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="khedma-footer" dir="rtl" aria-label="تذييل موقع خدمة">
+
+        <div class="footer-main">
+
+            <section class="footer-brand">
+               <a class="footer-logo" href="admin-dashboard.html">خدمة</a>
+                <p class="footer-description">
+                    خدمات البيت الموثوقة في مكان واحد.
+                </p>
+            </section>
+
+            <section>
+                <h2 class="footer-heading">محتاج مساعدة؟</h2>
+                <ul class="footer-links">
+                    <li><a href="mailto:khedma@gmail.com">تواصل معانا</a></li>
+                </ul>
+            </section>
+
+            <section class="footer-contact">
+                <h2 class="footer-heading">تواصل معانا</h2>
+                <p class="footer-description">
+                    يسعدنا تواصلك معانا على فيسبوك أو البريد الإلكتروني.
+                </p>
+
+                <div class="footer-socials" aria-label="قنوات التواصل">
+                    <a class="social-link"
+                       href="https://www.facebook.com/"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       aria-label="فيسبوك">f</a>
+
+                    <a class="social-link"
+                       href="mailto:khedma@gmail.com"
+                       aria-label="البريد الإلكتروني">@</a>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 خدمه. جميع الحقوق محفوظة.</span>
+        </div>
+
+    </footer>
+
+</body>
+</html>

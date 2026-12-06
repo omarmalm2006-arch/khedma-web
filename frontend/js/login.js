@@ -1,16 +1,16 @@
 
-/* =========================================================
+/*
    Khedma - Login
    Connected to backend/auth/login.php
-========================================================= */
+ */
 
 const CONFIG = {
   API_URL: "../../backend/auth/login.php",
   CSRF_URL: "../../backend/auth/csrf-token.php",
   SUCCESS_URL: "customer/index.html",
-  WORKER_URL: "request-status.html",
+  WORKER_STATUS_URL: "request-status.html",
+  WORKER_DASHBOARD_URL: "worker/worker-dashboard.html",
 };
-
 const form = document.getElementById("login-form");
 const alertBox = document.getElementById("form-alert");
 const submitBtn = form.querySelector(".submit-btn");
@@ -148,36 +148,40 @@ form.addEventListener("submit", async (e) => {
     /* Successful Login */
 
     if (res.ok && data && data.success) {
+      const userRole = data.user?.role;
+      const approvalStatus = data.approval_status;
+
+      let redirectUrl = CONFIG.SUCCESS_URL;
+
+      /* Customer Redirect */
+
+      const requestedRedirect =
+        new URLSearchParams(window.location.search).get("redirect");
+
+      if (
+        userRole === "customer" &&
+        requestedRedirect &&
+        requestedRedirect.startsWith("customer/") &&
+        !requestedRedirect.includes("..") &&
+        !requestedRedirect.startsWith("//")
+      ) {
+        redirectUrl = requestedRedirect;
+      }
+
+      /* Worker Redirect Based on Approval Status */
+
+      if (userRole === "worker") {
+        if (approvalStatus === "approved") {
+          redirectUrl = CONFIG.WORKER_DASHBOARD_URL;
+        } else {
+          redirectUrl = CONFIG.WORKER_STATUS_URL;
+        }
+      }
+
       showAlert(
         "تم تسجيل الدخول بنجاح.",
         "success"
       );
-
-    const userRole = data.user?.role;
-const approvalStatus = data.approval_status;
-
-let redirectUrl = CONFIG.SUCCESS_URL;
-
-const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
-if (
-  userRole === "customer" &&
-  requestedRedirect &&
-  requestedRedirect.startsWith("customer/") &&
-  !requestedRedirect.includes("..") &&
-  !requestedRedirect.startsWith("//")
-) {
-  redirectUrl = requestedRedirect;
-}
-
-/* Redirect Worker based on approval status */
-
-if (userRole === "worker") {
-  if (approvalStatus === "approved") {
-    redirectUrl = "worker/worker-dashboard.html";
-  } else {
-    redirectUrl = CONFIG.WORKER_URL;
-  }
-}
 
       /* Redirect after success message */
 

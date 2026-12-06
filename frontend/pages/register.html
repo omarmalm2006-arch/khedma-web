@@ -22,8 +22,8 @@
       </div>
       <nav>
         <ul>
-          <li><a href="../customer/index.html">الرئيسية</a></li>
-          <li><a href="../customer/search.html">ابحث عن فني</a></li>
+          <li><a href="customer/index.html">الرئيسية</a></li>
+          <li><a href="customer/search.html">ابحث عن فني</a></li>
           <li><a href="https://www.facebook.com/share/1Br2VrdzyE/">تواصل معنا</a></li>
         </ul>
       </nav>
@@ -153,13 +153,7 @@
     </main>
         <div id="site-footer"></div>
 
-<script>
-  fetch("./footer.html")
-    .then(response => response.text())
-    .then(html => {
-      document.getElementById("site-footer").innerHTML = html;
-    });
-</script>
+<script src="../js/footer.js" data-footer-url="./footer.html"></script>
     <script src="../js/register.js"></script>
   </body>
 </html>
