@@ -330,6 +330,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         setText("worker-name", worker.full_name);
         setText("breadcrumb-name", worker.full_name);
         setText("worker-job", worker.category_name);
+
+const serviceNameInput = document.getElementById("request-service-name");
+
+if (serviceNameInput) {
+    serviceNameInput.value = worker.category_name || "";
+}
         setText("worker-location", worker.location);
 
         setText(
