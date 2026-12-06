@@ -11,6 +11,28 @@
  */
 
 if (session_status() === PHP_SESSION_NONE) {
+    // Keep authenticated sessions for up to 7 days instead of relying on
+    // the hosting provider's short/default PHP session settings.
+    $sessionLifetime = 7 * 24 * 60 * 60;
+
+    ini_set('session.gc_maxlifetime', (string) $sessionLifetime);
+    ini_set('session.cookie_lifetime', (string) $sessionLifetime);
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.use_strict_mode', '1');
+
+    $isHttps = (
+        !empty($_SERVER['HTTPS']) &&
+        strtolower((string) $_SERVER['HTTPS']) !== 'off'
+    ) || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
+
+    session_set_cookie_params([
+        'lifetime' => $sessionLifetime,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+
     session_start();
 }
 
