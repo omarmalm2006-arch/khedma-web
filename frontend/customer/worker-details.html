@@ -8,49 +8,58 @@
 
     <title>خدمة | تفاصيل الفني</title>
 
+    <!-- Font Awesome -->
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/workers-details.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/footer.css">
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="../css/customer/style.css">
+    <link rel="stylesheet" href="../css/customer/workers-details.css">
 </head>
 
 <body>
 
+    <!-- Header -->
     <header>
         <nav class="navbar">
 
             <div class="nav-right">
-                <a href="index.html" class="logo">
+
+                <a href="../index.html" class="logo">
+
                     <span class="logo-icon">
-                        <img src="assests/icons/logo.svg" alt="logo">
+                        <img src="../assets/customer/icons/logo.svg" alt="logo">
                     </span>
 
                     <div class="logo-text">
                         <span class="brand-name">خدمة</span>
                         <span class="brand-tagline">كل بيت يستاهل حد أمين</span>
                     </div>
+
                 </a>
+
             </div>
 
             <ul class="nav-links">
+
                 <li>
-                    <a href="index.html">
+                    <a href="../pages/customer/index.html">
                         <i class="fa-solid fa-house"></i>
                         الرئيسية
                     </a>
                 </li>
 
                 <li>
-                    <a href="search.html">
+                    <a href="../pages/customer/search.html">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         ابحث عن فني
                     </a>
                 </li>
+
             </ul>
 
             <div class="nav-left">
+
                 <div class="user-role-toggle">
                     <span class="role-btn active">عميل</span>
                     <span class="role-btn">مقدم خدمة</span>
@@ -65,43 +74,53 @@
                     <i class="fa-regular fa-user"></i>
                     دخول
                 </a>
+
             </div>
 
         </nav>
     </header>
 
+    <!-- Main -->
     <main class="worker-details-container">
 
         <!-- Breadcrumb -->
         <div class="breadcrumb">
-            <a href="index.html">الرئيسية</a> /
-            <a href="search.html">البحث</a> /
+
+            <a href="../pages/customer/index.html">الرئيسية</a>
+            /
+            <a href="../pages/customer/search.html">البحث</a>
+            /
             <span id="breadcrumb-name">تفاصيل الفني</span>
+
         </div>
 
-        <!-- Worker Information -->
+        <!-- Worker Hero -->
         <section class="worker-hero-card">
 
             <div class="worker-hero-info">
 
                 <div class="worker-avatar">
+
                     <img
                         id="worker-img"
-                        src="assests/images/كهربائي.jpeg"
+                        src="../assets/customer/images/كهربائي.jpeg"
                         alt="صورة الفني">
 
                     <span class="online-indicator"></span>
+
                 </div>
 
                 <div class="worker-meta">
 
                     <div class="worker-title-badge">
+
                         <h1 id="worker-name">جاري تحميل البيانات...</h1>
 
                         <span class="verified-tag">
                             <i class="fa-solid fa-circle-check"></i>
                             موثوق
                         </span>
+
                     </div>
 
                     <p id="worker-job" class="worker-specialty">-</p>
@@ -120,7 +139,6 @@
 
                     </div>
 
-                    <!-- Worker Rating Summary -->
                     <div class="worker-rating-summary">
 
                         <strong id="worker-rating-average">--</strong>
@@ -139,7 +157,7 @@
 
         </section>
 
-        <!-- Main Details Layout -->
+        <!-- Details Grid -->
         <div class="details-content-grid">
 
             <!-- Main Column -->
@@ -147,7 +165,7 @@
 
                 <section class="details-card worker-tabs-card">
 
-                    <!-- Tabs Navigation -->
+                    <!-- Tabs -->
                     <div class="worker-tabs" role="tablist">
 
                         <button
@@ -158,7 +176,9 @@
                             role="tab"
                             aria-selected="true"
                             aria-controls="about-panel">
+
                             نبذة عنه
+
                         </button>
 
                         <button
@@ -169,7 +189,9 @@
                             role="tab"
                             aria-selected="false"
                             aria-controls="portfolio-panel">
+
                             معرض الأعمال
+
                         </button>
 
                         <button
@@ -180,12 +202,14 @@
                             role="tab"
                             aria-selected="false"
                             aria-controls="reviews-panel">
+
                             التقييمات
+
                         </button>
 
                     </div>
 
-                    <!-- About Panel -->
+                    <!-- About -->
                     <div
                         class="worker-tab-panel active"
                         id="about-panel"
@@ -203,7 +227,7 @@
 
                     </div>
 
-                    <!-- Portfolio Panel -->
+                    <!-- Portfolio -->
                     <div
                         class="worker-tab-panel"
                         id="portfolio-panel"
@@ -217,14 +241,16 @@
                         </h2>
 
                         <div id="portfolio-list" class="portfolio-list">
+
                             <p class="empty-state">
                                 لا توجد أعمال معروضة حاليًا.
                             </p>
+
                         </div>
 
                     </div>
 
-                    <!-- Reviews Panel -->
+                    <!-- Reviews -->
                     <div
                         class="worker-tab-panel"
                         id="reviews-panel"
@@ -240,8 +266,11 @@
                             </h2>
 
                             <div class="reviews-average">
+
                                 <strong id="reviews-rating-average">--</strong>
+
                                 <i class="fa-solid fa-star rating-star"></i>
+
                             </div>
 
                         </div>
@@ -259,7 +288,7 @@
 
                         </div>
 
-                        <!-- Add Review Form -->
+                        <!-- Add Review -->
                         <section class="add-review-section">
 
                             <h3>
@@ -275,30 +304,46 @@
 
                                     <div class="rating-options">
 
-                                        <input type="radio" id="star-5"
-                                            name="rating" value="5" required>
-                                        <label for="star-5"
-                                            title="ممتاز">★</label>
+                                        <input
+                                            type="radio"
+                                            id="star-5"
+                                            name="rating"
+                                            value="5"
+                                            required>
 
-                                        <input type="radio" id="star-4"
-                                            name="rating" value="4">
-                                        <label for="star-4"
-                                            title="جيد جدًا">★</label>
+                                        <label for="star-5" title="ممتاز">★</label>
 
-                                        <input type="radio" id="star-3"
-                                            name="rating" value="3">
-                                        <label for="star-3"
-                                            title="جيد">★</label>
+                                        <input
+                                            type="radio"
+                                            id="star-4"
+                                            name="rating"
+                                            value="4">
 
-                                        <input type="radio" id="star-2"
-                                            name="rating" value="2">
-                                        <label for="star-2"
-                                            title="مقبول">★</label>
+                                        <label for="star-4" title="جيد جدًا">★</label>
 
-                                        <input type="radio" id="star-1"
-                                            name="rating" value="1">
-                                        <label for="star-1"
-                                            title="ضعيف">★</label>
+                                        <input
+                                            type="radio"
+                                            id="star-3"
+                                            name="rating"
+                                            value="3">
+
+                                        <label for="star-3" title="جيد">★</label>
+
+                                        <input
+                                            type="radio"
+                                            id="star-2"
+                                            name="rating"
+                                            value="2">
+
+                                        <label for="star-2" title="مقبول">★</label>
+
+                                        <input
+                                            type="radio"
+                                            id="star-1"
+                                            name="rating"
+                                            value="1">
+
+                                        <label for="star-1" title="ضعيف">★</label>
 
                                     </div>
 
@@ -319,14 +364,20 @@
 
                                 </div>
 
-                                <button type="submit" id="submit-review-btn">
+                                <button
+                                    type="submit"
+                                    id="submit-review-btn">
+
                                     <i class="fa-solid fa-paper-plane"></i>
                                     إرسال التقييم
+
                                 </button>
 
-                                <p id="review-form-message"
+                                <p
+                                    id="review-form-message"
                                     class="review-form-message"
-                                    aria-live="polite"></p>
+                                    aria-live="polite">
+                                </p>
 
                             </form>
 
@@ -353,24 +404,36 @@
                     </p>
 
                     <div class="sidebar-info-row">
+
                         <span>الخبرة</span>
+
                         <strong id="sidebar-experience">-</strong>
+
                     </div>
 
                     <div class="sidebar-info-row">
+
                         <span>التقييم</span>
 
                         <strong>
                             <span id="sidebar-rating-average">--</span>
+
                             <i class="fa-solid fa-star rating-star"></i>
+
                             <span id="sidebar-rating-count">0</span>
                         </strong>
+
                     </div>
 
-                    <a href="#" class="request-service-btn">
+                    <button
+                        type="button"
+                        class="request-service-btn"
+                        id="request-service-btn">
+
                         <i class="fa-solid fa-arrow-left"></i>
                         اطلب الخدمة
-                    </a>
+
+                    </button>
 
                 </section>
 
@@ -380,11 +443,12 @@
 
     </main>
 
+    <!-- Footer -->
     <div id="footer"></div>
 
-    <script src="js/footer.js"></script>
+    <!-- JavaScript -->
+    <script src="../js/customer/header.js"></script>
     <script src="js/worker-details.js"></script>
 
 </body>
 </html>
-```

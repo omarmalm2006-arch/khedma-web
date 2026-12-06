@@ -1,4 +1,4 @@
-```php
+
 <?php
 
 header('Content-Type: application/json; charset=utf-8');
@@ -116,4 +116,3 @@ try {
 
     authJsonResponse(500, 'حدث خطأ أثناء جلب بيانات الفني.');
 }
-```
