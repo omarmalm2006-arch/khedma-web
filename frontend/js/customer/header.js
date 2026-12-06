@@ -71,7 +71,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         headerContainer.querySelectorAll(".nav-links a").forEach(link => {
             link.classList.toggle(
                 "active",
-                link.dataset.page === currentPage
+              link.dataset.page === currentPage ||
+(currentPage === "requests.html" && link.dataset.page === "orders.html")
             );
         });
 
