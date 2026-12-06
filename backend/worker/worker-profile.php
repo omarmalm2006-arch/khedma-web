@@ -61,7 +61,7 @@ try {
         authJsonResponse(400, 'Invalid request body.');
     }
 
-    $fullName = trim((string) ($input['full_name'] ?? ''));
+    // Name and email are intentionally not accepted or updated from profile edits.
     $phone = preg_replace('/[\\s-]+/', '', trim((string) ($input['phone'] ?? '')));
     $categoryId = filter_var($input['category_id'] ?? null, FILTER_VALIDATE_INT);
     $location = trim((string) ($input['location'] ?? ''));
@@ -69,9 +69,6 @@ try {
     $experience = filter_var($input['experience_years'] ?? null, FILTER_VALIDATE_INT);
     $bio = trim((string) ($input['bio'] ?? ''));
 
-    if (mb_strlen($fullName) < 3 || mb_strlen($fullName) > 120) {
-        authJsonResponse(422, 'Name must be between 3 and 120 characters.');
-    }
     if (!preg_match('/^\\+?[0-9]{10,15}$/D', $phone)) {
         authJsonResponse(422, 'Invalid phone number.');
     }
@@ -99,10 +96,9 @@ try {
     $pdo->beginTransaction();
 
     $userStmt = $pdo->prepare(
-        'UPDATE users SET full_name = :full_name, phone = :phone WHERE id = :user_id'
+        'UPDATE users SET phone = :phone WHERE id = :user_id'
     );
     $userStmt->execute([
-        ':full_name' => $fullName,
         ':phone' => $phone,
         ':user_id' => $userId
     ]);
@@ -126,7 +122,6 @@ try {
     ]);
 
     $pdo->commit();
-    $_SESSION['user_name'] = $fullName;
 
     authJsonResponse(200, 'Worker profile updated successfully.');
 } catch (PDOException $e) {
