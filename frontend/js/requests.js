@@ -1,327 +1,181 @@
 (() => {
   "use strict";
-  const STORAGE_KEY = "khedma_requests_frontend_preview_v2";
   const $ = (id) => document.getElementById(id);
-
-  function loadFooter() {
-    fetch("../footer.html")
-      .then((response) => {
-        if (!response.ok) throw new Error("تعذر تحميل الفوتر.");
-        return response.text();
-      })
-      .then((markup) => {
-        const footer = document.getElementById("footer");
-        if (!footer) return;
-
-        footer.innerHTML = markup;
-
-        footer.querySelectorAll(".footer-links a").forEach((link) => {
-          if (link.getAttribute("href") === "index.html")
-            link.href = "../customer/index.html";
-          if (link.getAttribute("href") === "search.html")
-            link.href = "../customer/search.html";
-        });
-
-        const logo = footer.querySelector(".footer-about img");
-        if (logo) logo.src = "../assets/icon/logo.svg";
-      })
-      .catch((error) => console.error("Footer error:", error));
-  }
-
   const list = $("requests-list");
   const filtersBox = $("request-filters");
-  let user = null;
   let role = null;
   let currentFilter = "all";
+  let requests = [];
 
-  const demoRequests = [
-    {
-      id: "demo-1",
-      customer_id: "demo-customer",
-      worker_user_id: "demo-worker",
-      customer_name: "سارة أحمد",
-      worker_name: "أحمد محمود",
-      worker_job: "سبّاك",
-      service: "صيانة سباكة",
-      location: "مدينة نصر",
-      date: "اليوم، ٤:٠٠ م",
-      details: "إصلاح تسريب في المطبخ",
-      status: "pending",
-    },
-    {
-      id: "demo-2",
-      customer_id: "demo-customer",
-      worker_user_id: "demo-worker",
-      customer_name: "محمود حسن",
-      worker_name: "محمد علي",
-      worker_job: "كهربائي",
-      service: "كهرباء منزلية",
-      location: "المعادي",
-      date: "غدًا، ١١:٠٠ ص",
-      details: "فحص لوحة الكهرباء وتركيب مفتاح جديد",
-      status: "accepted",
-      worker_phone: "01000000000",
-      customer_phone: "01000000000",
-    },
-    {
-      id: "demo-3",
-      customer_id: "demo-customer",
-      worker_user_id: "demo-worker",
-      customer_name: "سارة أحمد",
-      worker_name: "أحمد محمود",
-      worker_job: "سبّاك",
-      service: "تركيب خلاط",
-      location: "مدينة نصر",
-      date: "٢ ديسمبر، ٢:٠٠ م",
-      details: "تغيير خلاط حوض المطبخ",
-      status: "rejected",
-    },
-  ];
+  const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
 
-  function readRequests() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (Array.isArray(saved)) return saved;
-    } catch (error) {
-      console.warn("تعذر قراءة معاينة الطلبات.", error);
-    }
-    return demoRequests.map((item) => ({ ...item }));
-  }
+  const statusLabels = {
+    pending: "قيد الانتظار",
+    accepted: "مقبول",
+    rejected: "مرفوض",
+    cancelled: "ملغي",
+    completed: "مكتمل"
+  };
 
-  function writeRequests(items) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }
-
-  function safe(value) {
-    return String(value ?? "").replace(
-      /[&<>"']/g,
-      (char) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[char],
-    );
-  }
-
-  function roleLabel() {
-    return role === "worker" ? "طلبات الخدمة" : "طلباتي";
-  }
-
-  function setAlert(message, error = false) {
+  function alertMessage(message, isError = false) {
     const box = $("requests-alert");
     box.textContent = message;
-    box.classList.toggle("error", error);
+    box.classList.toggle("error", isError);
     box.hidden = false;
   }
 
-  function statusLabel(status) {
-    return (
-      {
-        pending: "قيد الانتظار",
-        accepted: "مقبول",
-        rejected: "مرفوض",
-        completed: "مكتمل",
-      }[status] || "قيد الانتظار"
-    );
+  async function getCsrfToken() {
+    const response = await fetch("../backend/auth/csrf-token.php", { credentials: "same-origin" });
+    const data = await response.json();
+    if (!response.ok || !data.success || !data.csrf_token) {
+      throw new Error("تعذر التحقق الأمني. حدّث الصفحة وحاول مرة أخرى.");
+    }
+    return data.csrf_token;
+  }
+
+  function requestDate(value) {
+    if (!value) return "—";
+    const date = new Date(value.replace(" ", "T"));
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString("ar-EG");
   }
 
   function counts(items) {
-    return {
-      all: items.length,
-      pending: items.filter((x) => x.status === "pending").length,
-      accepted: items.filter((x) => x.status === "accepted").length,
-      rejected: items.filter((x) => x.status === "rejected").length,
-      completed: items.filter((x) => x.status === "completed").length,
-    };
+    return Object.fromEntries(["all", "pending", "accepted", "rejected", "completed"].map((key) => [
+      key, key === "all" ? items.length : items.filter((item) => item.status === key).length
+    ]));
   }
 
-  function renderFilters(items) {
-    const totals = counts(items);
-    const options =
-      role === "worker"
-        ? [
-            ["all", "كل الطلبات", totals.all],
-            ["pending", "طلبات جديدة", totals.pending],
-            ["accepted", "مقبولة", totals.accepted],
-            ["completed", "مكتملة", totals.completed],
-            ["rejected", "مرفوضة", totals.rejected],
-          ]
-        : [
-            ["all", "كل الطلبات", totals.all],
-            ["pending", "قيد الانتظار", totals.pending],
-            ["accepted", "مقبولة", totals.accepted],
-            ["completed", "مكتملة", totals.completed],
-            ["rejected", "مرفوضة", totals.rejected],
-          ];
-
+  function renderFilters() {
+    const total = counts(requests);
+    const options = [
+      ["all", "كل الطلبات"], ["pending", "قيد الانتظار"],
+      ["accepted", "مقبولة"], ["completed", "مكتملة"], ["rejected", "مرفوضة"]
+    ];
     filtersBox.replaceChildren();
-
-    options.forEach(([value, label, count]) => {
+    options.forEach(([value, label]) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = `request-filter${currentFilter === value ? " active" : ""}`;
-      button.innerHTML = `${safe(label)} <span>${count}</span>`;
-
+      button.innerHTML = `${safe(label)} <span>${total[value]}</span>`;
       button.addEventListener("click", () => {
         currentFilter = value;
         render();
       });
-
       filtersBox.appendChild(button);
     });
   }
 
+  function contactMarkup(phone) {
+    if (!phone) return '<p class="request-note"><i class="fa-regular fa-clock"></i> بيانات التواصل هتظهر بعد قبول الطلب.</p>';
+    const digits = String(phone).replace(/[^+\d]/g, "");
+    return `<div class="request-contact"><span class="request-phone"><i class="fa-solid fa-phone"></i>${safe(phone)}</span><a class="call-link" href="tel:${safe(digits)}"><i class="fa-solid fa-phone"></i> اتصال</a></div>`;
+  }
+
   function customerCard(item) {
-    const accepted = item.status === "accepted";
-    const completed = item.status === "completed";
-
-    const contact =
-      accepted || completed
-        ? `<div class="request-contact"><span class="request-phone"><i class="fa-solid fa-phone"></i>${safe(item.worker_phone || "010 0000 0000")}</span><a class="call-link" href="tel:${safe((item.worker_phone || "01000000000").replace(/[^+\d]/g, ""))}"><i class="fa-solid fa-phone"></i> اتصال</a></div>`
-        : "";
-
-    let note;
-
-    if (completed) {
-      note =
-        '<div class="request-note accepted-note"><i class="fa-solid fa-circle-check"></i> تم إنجاز الخدمة بنجاح.</div>';
-    } else if (accepted) {
-      note =
-        '<div class="request-note accepted-note"><i class="fa-solid fa-circle-check"></i> العامل وافق على طلبك، تقدر تتواصل معاه دلوقتي.</div>';
-    } else if (item.status === "rejected") {
-      note =
-        '<div class="request-note"><i class="fa-regular fa-circle-xmark"></i> العامل اعتذر عن الطلب. تقدر تختار عاملًا آخر.</div>';
-    } else {
-      note =
-        '<div class="request-note"><i class="fa-regular fa-clock"></i> مستنيين رد العامل. رقم التواصل هيظهر بعد الموافقة.</div>';
-    }
-
-    return `<article class="request-card"><div class="request-card-top"><div class="request-service-title"><span class="service-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span><div><h2>${safe(item.service)}</h2><p>طلب خدمة</p></div></div><span class="status-badge ${safe(item.status)}">${statusLabel(item.status)}</span></div><div class="request-person"><span class="person-avatar">${safe((item.worker_name || "ع").trim().charAt(0))}</span><div class="person-copy"><strong>${safe(item.worker_name || "العامل")}</strong><span>${safe(item.worker_job || "مقدم خدمة")}</span></div></div><div class="request-meta"><div><i class="fa-solid fa-location-dot"></i><span>${safe(item.location || "المكان غير محدد")}</span></div><div><i class="fa-regular fa-calendar"></i><span>${safe(item.date || "الموعد غير محدد")}</span></div></div><div class="request-description"><strong>تفاصيل طلبك</strong>${safe(item.details || "لا توجد تفاصيل إضافية.")}</div>${note}${contact}</article>`;
+    const accepted = ["accepted", "completed"].includes(item.status);
+    const note = item.status === "completed"
+      ? '<p class="request-note accepted-note"><i class="fa-solid fa-circle-check"></i> تم إنجاز الخدمة.</p>'
+      : item.status === "accepted"
+        ? '<p class="request-note accepted-note"><i class="fa-solid fa-circle-check"></i> العامل وافق على طلبك، تقدر تتواصل معاه.</p>'
+        : item.status === "rejected"
+          ? '<p class="request-note"><i class="fa-regular fa-circle-xmark"></i> العامل اعتذر عن الطلب.</p>'
+          : '<p class="request-note"><i class="fa-regular fa-clock"></i> مستنيين رد العامل.</p>';
+    return `<article class="request-card">
+      <div class="request-card-top"><div class="request-service-title"><span class="service-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span><div><h2>${safe(item.service_name || "طلب خدمة")}</h2><p>طلب خدمة</p></div></div><span class="status-badge ${safe(item.status)}">${statusLabels[item.status] || "غير معروف"}</span></div>
+      <div class="request-person"><span class="person-avatar">${safe((item.worker_name || "ع").trim().charAt(0))}</span><div class="person-copy"><strong>${safe(item.worker_name || "العامل")}</strong><span>${safe(item.worker_profession || "مقدم خدمة")}</span></div></div>
+      <div class="request-meta"><div><i class="fa-solid fa-location-dot"></i><span>${safe(item.service_location || "المكان غير محدد")}</span></div><div><i class="fa-regular fa-calendar"></i><span>${safe(requestDate(item.created_at))}</span></div></div>
+      <div class="request-description"><strong>تفاصيل الطلب</strong>${safe(item.description || "لا توجد تفاصيل إضافية.")}</div>
+      ${note}${accepted ? contactMarkup(item.worker_phone) : ""}
+    </article>`;
   }
 
   function workerCard(item) {
     const pending = item.status === "pending";
     const accepted = item.status === "accepted";
-    const completed = item.status === "completed";
-
-    const contact =
-      accepted || completed
-        ? `<div class="request-contact"><span class="request-phone"><i class="fa-solid fa-phone"></i>${safe(item.customer_phone || "010 0000 0000")}</span><a class="call-link" href="tel:${safe((item.customer_phone || "01000000000").replace(/[^+\d]/g, ""))}"><i class="fa-solid fa-phone"></i> اتصال</a></div>`
-        : "";
-
+    const note = item.status === "completed"
+      ? '<p class="request-note accepted-note"><i class="fa-solid fa-circle-check"></i> تم تسجيل الخدمة كمكتملة.</p>'
+      : accepted
+        ? '<p class="request-note accepted-note"><i class="fa-solid fa-circle-check"></i> تم قبول الطلب وبيانات التواصل متاحة.</p>'
+        : item.status === "rejected"
+          ? '<p class="request-note"><i class="fa-regular fa-circle-xmark"></i> تم رفض الطلب.</p>'
+          : "";
     const actions = pending
-      ? `<div class="request-actions"><button type="button" class="request-action reject" data-request-action="rejected" data-id="${safe(item.id)}"><i class="fa-solid fa-xmark"></i> رفض الطلب</button><button type="button" class="request-action accept" data-request-action="accepted" data-id="${safe(item.id)}"><i class="fa-solid fa-check"></i> قبول الطلب</button></div>`
-      : "";
-
-    let note = "";
-
-    if (completed) {
-      note =
-        '<div class="request-note accepted-note"><i class="fa-solid fa-circle-check"></i> تم تسجيل الخدمة كمكتملة.</div>';
-    } else if (accepted) {
-      note =
-        '<div class="request-note accepted-note"><i class="fa-solid fa-circle-check"></i> تم قبول الطلب، بيانات التواصل متاحة الآن.</div>';
-    }
-
-    const statusLine =
-      !pending && !accepted && !completed
-        ? `<div class="request-status-copy"><i class="fa-regular fa-circle-xmark"></i> تم رفض الطلب — رقم العميل غير متاح.</div>`
+      ? `<div class="request-actions"><button type="button" class="request-action reject" data-status="rejected" data-id="${Number(item.id)}">رفض الطلب</button><button type="button" class="request-action accept" data-status="accepted" data-id="${Number(item.id)}">قبول الطلب</button></div>`
+      : accepted
+        ? `<div class="request-actions"><button type="button" class="request-action accept" data-status="completed" data-id="${Number(item.id)}">تحديد كمكتمل</button></div>`
         : "";
-
-    return `<article class="request-card"><div class="request-card-top"><div class="request-service-title"><span class="service-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span><div><h2>${safe(item.service)}</h2><p>طلب جديد من عميل</p></div></div><span class="status-badge ${safe(item.status)}">${pending ? "طلب جديد" : statusLabel(item.status)}</span></div><div class="request-person"><span class="person-avatar">${safe((item.customer_name || "ع").trim().charAt(0))}</span><div class="person-copy"><strong>${safe(item.customer_name || "العميل")}</strong><span>العميل صاحب الطلب</span></div></div><div class="request-meta"><div><i class="fa-solid fa-location-dot"></i><span>${safe(item.location || "المكان غير محدد")}</span></div><div><i class="fa-regular fa-calendar"></i><span>${safe(item.date || "الموعد غير محدد")}</span></div></div><div class="request-description"><strong>تفاصيل الطلب</strong>${safe(item.details || "لا توجد تفاصيل إضافية.")}</div>${note}${contact}${statusLine}${actions}</article>`;
+    return `<article class="request-card">
+      <div class="request-card-top"><div class="request-service-title"><span class="service-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span><div><h2>${safe(item.service_name || "طلب خدمة")}</h2><p>طلب من عميل</p></div></div><span class="status-badge ${safe(item.status)}">${statusLabels[item.status] || "غير معروف"}</span></div>
+      <div class="request-person"><span class="person-avatar">${safe((item.customer_name || "ع").trim().charAt(0))}</span><div class="person-copy"><strong>${safe(item.customer_name || "العميل")}</strong><span>العميل صاحب الطلب</span></div></div>
+      <div class="request-meta"><div><i class="fa-solid fa-location-dot"></i><span>${safe(item.service_location || "المكان غير محدد")}</span></div><div><i class="fa-regular fa-calendar"></i><span>${safe(requestDate(item.created_at))}</span></div></div>
+      <div class="request-description"><strong>تفاصيل الطلب</strong>${safe(item.description || "لا توجد تفاصيل إضافية.")}</div>
+      ${note}${accepted || item.status === "completed" ? contactMarkup(item.customer_phone) : ""}${actions}
+    </article>`;
   }
 
   function render() {
-    const all = readRequests();
-
-    const visible = all.filter((item) =>
-      role === "worker"
-        ? String(item.worker_user_id) === String(user?.user_id)
-        : String(item.customer_id) === String(user?.user_id),
-    );
-
-    $("page-title").textContent = roleLabel();
-
-    $("page-subtitle").textContent =
-      role === "worker"
-        ? "راجع الطلبات الجديدة وحدد الطلبات اللي هتقبلها."
-        : "تابع حالة طلبات الخدمات اللي بعتها للعمال.";
-
-    renderFilters(visible);
-
-    const filtered =
-      currentFilter === "all"
-        ? visible
-        : visible.filter((item) => item.status === currentFilter);
-
-    if (!filtered.length) {
+    $("page-title").textContent = role === "worker" ? "طلبات الخدمة" : "طلباتي";
+    $("page-subtitle").textContent = role === "worker"
+      ? "راجع طلبات العملاء وحدد حالة كل طلب."
+      : "تابع حالة طلبات الخدمات التي أرسلتها.";
+    renderFilters();
+    const visible = currentFilter === "all" ? requests : requests.filter((item) => item.status === currentFilter);
+    if (!visible.length) {
       list.innerHTML = `<div class="requests-empty"><i class="fa-regular fa-clipboard"></i><h2>${role === "worker" ? "مفيش طلبات هنا لسه" : "لسه مبعتش أي طلب خدمة"}</h2><p>${role === "worker" ? "لما عميل يطلب خدمتك، الطلب هيظهر هنا." : "ابدأ بالبحث عن العامل المناسب واطلب الخدمة."}</p></div>`;
       return;
     }
-
-    list.innerHTML = filtered
-      .map((item) =>
-        role === "worker" ? workerCard(item) : customerCard(item),
-      )
-      .join("");
-
-    list
-      .querySelectorAll("[data-request-action]")
-      .forEach((button) =>
-        button.addEventListener("click", () =>
-          updateStatus(button.dataset.id, button.dataset.requestAction, button),
-        ),
-      );
+    list.innerHTML = visible.map((item) => role === "worker" ? workerCard(item) : customerCard(item)).join("");
+    list.querySelectorAll("[data-status]").forEach((button) => {
+      button.addEventListener("click", () => updateStatus(button));
+    });
   }
 
-  function updateStatus(id, status, button) {
-    const all = readRequests();
-    const request = all.find((item) => String(item.id) === String(id));
-
-    if (!request) return;
-
-    request.status = status;
-
-    if (status === "accepted")
-      request.customer_phone = request.customer_phone || "01000000000";
-
-    writeRequests(all);
-
-    setAlert(
-      status === "accepted"
-        ? "تم قبول الطلب. رقم العميل يظهر بعد القبول فقط."
-        : "تم رفض الطلب، وبيانات التواصل ما زالت مخفية.",
-    );
-
+  async function loadRequests() {
+    const response = await fetch("../backend/requests/list.php", { credentials: "same-origin" });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || "تعذر تحميل الطلبات.");
+    requests = Array.isArray(data.data) ? data.data : [];
     render();
+  }
+
+  async function updateStatus(button) {
+    const requestId = Number(button.dataset.id);
+    const status = button.dataset.status;
+    if (!requestId || !status) return;
+    button.disabled = true;
+    try {
+      const csrfToken = await getCsrfToken();
+      const response = await fetch("../backend/requests/update-status.php", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ request_id: requestId, status, csrf_token: csrfToken })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || "تعذر تحديث حالة الطلب.");
+      alertMessage("تم تحديث حالة الطلب بنجاح.");
+      await loadRequests();
+    } catch (error) {
+      alertMessage(error.message, true);
+      button.disabled = false;
+    }
   }
 
   async function start() {
     try {
-      const response = await fetch("../../backend/auth/check-session.php", {
-        credentials: "same-origin",
-      });
-
+      const response = await fetch("../backend/auth/check-session.php", { credentials: "same-origin" });
       const session = await response.json();
-
-      if (!session.logged_in || !session.user_id)
-        throw new Error("سجّل دخولك عشان تتابع طلباتك.");
-
-      if (!["customer", "worker"].includes(session.user_role))
-        throw new Error("الطلبات متاحة لحساب العميل أو مقدم الخدمة.");
-
-      user = session;
+      if (!session.logged_in || !session.user_id) throw new Error("سجّل دخولك عشان تتابع طلباتك.");
+      if (!["customer", "worker"].includes(session.user_role)) throw new Error("الطلبات متاحة لحساب العميل أو مقدم الخدمة.");
       role = session.user_role;
-      render();
+      await loadRequests();
     } catch (error) {
-      list.innerHTML = `<div class="requests-empty"><i class="fa-solid fa-lock"></i><h2>سجّل دخولك أولًا</h2><p>${safe(error.message)}</p><a href="../pages/login.html">تسجيل الدخول</a></div>`;
+      list.innerHTML = `<div class="requests-empty"><i class="fa-solid fa-lock"></i><h2>تعذر تحميل الطلبات</h2><p>${safe(error.message)}</p><a href="./login.html">تسجيل الدخول</a></div>`;
       filtersBox.hidden = true;
     }
   }
 
-  loadFooter();
   start();
 })();
