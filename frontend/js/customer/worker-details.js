@@ -113,67 +113,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    function displayPortfolio(images) {
-
-        const portfolioList =
-            document.getElementById("portfolio-list");
-
-        if (!portfolioList) return;
-
-        portfolioList.textContent = "";
-
-        if (!Array.isArray(images) || images.length === 0) {
-
-            const emptyMessage = document.createElement("p");
-            emptyMessage.className = "empty-state";
-            emptyMessage.textContent =
-                "لا توجد أعمال معروضة حاليًا.";
-
-            portfolioList.appendChild(emptyMessage);
-            return;
-        }
-
-        images.forEach(function (item) {
-
-            const imagePath = typeof item === "string"
-                ? item
-                : item.image_path;
-
-            if (!imagePath) return;
-
-            const imageWrapper = document.createElement("div");
-            imageWrapper.className = "portfolio-item";
-
-            const image = document.createElement("img");
-            image.src = imagePath;
-            image.alt = item.caption || "صورة من أعمال الفني";
-            image.loading = "lazy";
-
-            image.onerror = function () {
-                imageWrapper.remove();
-            };
-
-            imageWrapper.appendChild(image);
-
-            if (item.caption) {
-                const caption = document.createElement("p");
-                caption.textContent = item.caption;
-                imageWrapper.appendChild(caption);
-            }
-
-            portfolioList.appendChild(imageWrapper);
-        });
-
-        if (!portfolioList.children.length) {
-            const emptyMessage = document.createElement("p");
-            emptyMessage.className = "empty-state";
-            emptyMessage.textContent =
-                "لا توجد أعمال معروضة حاليًا.";
-
-            portfolioList.appendChild(emptyMessage);
-        }
-    }
-
     function setupContactLinks(phone) {
 
         const callLink = document.getElementById("worker-call-link");
@@ -218,6 +157,55 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (sidebarWhatsappLink) {
             sidebarWhatsappLink.href = whatsappUrl;
         }
+    }
+
+    function setupRequestForm() {
+        const form = document.getElementById("request-service-form");
+        if (!form) return;
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            const message = document.getElementById("request-form-message");
+            const button = document.getElementById("send-service-request");
+            const location = document.getElementById("request-service-location").value.trim();
+            const description = document.getElementById("request-description").value.trim();
+            const serviceName = document.getElementById("request-service-name").value.trim();
+
+            try {
+                button.disabled = true;
+                message.textContent = "جاري إرسال الطلب...";
+                const csrfResponse = await fetch("../../../backend/auth/csrf-token.php", {
+                    credentials: "same-origin"
+                });
+                const csrfData = await csrfResponse.json();
+                if (!csrfResponse.ok || !csrfData.success || !csrfData.csrf_token) {
+                    throw new Error("تعذر التحقق الأمني. حدّث الصفحة وحاول مرة أخرى.");
+                }
+
+                const response = await fetch("../../../backend/requests/create.php", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        worker_id: Number(workerId),
+                        service_name: serviceName,
+                        service_location: location,
+                        description,
+                        csrf_token: csrfData.csrf_token
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || "تعذر إرسال طلب الخدمة.");
+                }
+                form.reset();
+                message.textContent = "تم إرسال طلبك بنجاح. تقدر تتابعه من صفحة طلباتي.";
+            } catch (error) {
+                message.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        });
     }
 
     function setupTabs() {
@@ -377,7 +365,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             `${worker.experience_years ?? 0} سنوات`
         );
 
-        setText("worker-phone", worker.phone);
 
         setText(
             "worker-bio",
@@ -391,11 +378,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             workerImage.src = worker.profile_image;
         }
 
-        setupContactLinks(worker.phone);
 
         displayReviews(worker);
 
-        displayPortfolio(worker.portfolio_images);
 
         return worker;
     }
@@ -404,6 +389,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         setupTabs();
         setupReviewForm();
+        setupRequestForm();
 
         await loadWorkerDetails();
 
