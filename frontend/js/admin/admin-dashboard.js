@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const acceptedRequestsCount = document.getElementById("accepted-requests-count");
     const rejectedRequestsCount = document.getElementById("rejected-requests-count");
 
-    const API_URL = "../../backend/Admin/Get_requests.php?status=all";
+    const API_URL = "../../../backend/Admin/Get_requests.php?status=all";
 
     async function loadDashboard() {
         try {
@@ -54,3 +54,4 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     loadDashboard();
 });
+

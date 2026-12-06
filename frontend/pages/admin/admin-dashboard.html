@@ -6,17 +6,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Khedma | طلبات تسجيل العمال</title>
+    <title>Khedma | لوحة تحكم الأدمن</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="../style/worker-requests.css">
+    <link rel="stylesheet" href="../../style/admin/admin-dashboard.css">
 
-    <script src="../js/admin-auth-guard.js" defer></script>
-    <script src="../js/worker-requests.js" defer></script>
-    <script src="../js/admin-logout.js" defer></script>
+    <script src="../../js/admin/admin-auth-guard.js" defer></script>
+    <script src="../../js/admin/admin-logout.js" defer></script>
+    <script src="../../js/admin/admin-dashboard.js" defer></script>
 </head>
 
 <body>
@@ -24,7 +24,7 @@
     <header class="dashboard-header">
 
         <a href="admin-dashboard.html" class="header-logo" aria-label="خدمة">
-            <img src="../assets/icon/logo.svg" alt="شعار خدمة" class="brand-icon">
+            <img src="../../assets/icon/logo.svg" alt="شعار خدمة" class="brand-icon">
 
             <span class="brand-info">
                 <span class="brand-name">خدمة</span>
@@ -34,18 +34,14 @@
 
         <nav class="nav-menu" aria-label="القائمة الرئيسية">
 
-            <a href="admin-dashboard.html" class="nav-link">
-                لوحة التحكم
-            </a>
-
-            <a href="worker-requests.html"
+            <a href="admin-dashboard.html"
                class="nav-link active"
                aria-current="page">
-                طلبات العمال
+                لوحة التحكم
             </a>
 
-            <a href="../worker/worker-dashboard.html" class="dashboard-link">
-                لوحة التحكم
+            <a href="worker-requests.html" class="nav-link">
+                طلبات العمال
             </a>
 
         </nav>
@@ -60,68 +56,49 @@
 
     </header>
 
-    <main class="requests-main">
+    <main class="dashboard-main">
 
         <section class="welcome-section">
-            <h2 class="page-title">طلبات تسجيل العمال</h2>
-            <p class="page-desc">
-                مراجعة طلبات تسجيل العمال وإدارة حالات الطلبات
-            </p>
+            <h2 class="section-title">لوحة تحكم خدمة</h2>
+            <p class="section-desc">مرحباً بك في لوحة إدارة خدمة</p>
         </section>
 
-        <section class="table-section">
+        <section class="summary-section">
+            <h2 class="section-title">ملخص الطلبات</h2>
 
-            <div class="table-header">
-                <h3 class="section-title">قائمة الطلبات</h3>
+            <div class="cards-grid">
 
-                <div class="filter-container">
-                    <label for="status-filter">حالة الطلب:</label>
+                <article class="summary-card" id="total-requests-card">
+                    <h3 class="card-title">إجمالي الطلبات المسجلة</h3>
+                    <p class="card-value" id="total-requests-count">0</p>
+                </article>
 
-                    <select id="status-filter">
-                        <option value="all">جميع الطلبات</option>
-                        <option value="pending">قيد المراجعة</option>
-                        <option value="approved">مقبولة</option>
-                        <option value="rejected">مرفوضة</option>
-                    </select>
-                </div>
+                <article class="summary-card" id="pending-requests-card">
+                    <h3 class="card-title">طلبات معلقة</h3>
+                    <p class="card-value" id="pending-requests-count">0</p>
+                </article>
+
+                <article class="summary-card" id="accepted-requests-card">
+                    <h3 class="card-title">طلبات مقبولة</h3>
+                    <p class="card-value" id="accepted-requests-count">0</p>
+                </article>
+
+                <article class="summary-card" id="rejected-requests-card">
+                    <h3 class="card-title">طلبات مرفوضة</h3>
+                    <p class="card-value" id="rejected-requests-count">0</p>
+                </article>
+
             </div>
-
-            <div class="table-responsive">
-                <table class="requests-table">
-                    <thead>
-                        <tr>
-                            <th>اسم العامل</th>
-                            <th>رقم الهاتف</th>
-                            <th>المهنة</th>
-                            <th>المنطقة</th>
-                            <th>سنوات الخبرة</th>
-                            <th>حالة الطلب</th>
-                            <th>التفاصيل</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="requests-table-body">
-                        <tr>
-                            <td colspan="7" class="empty-state">
-                                جاري تحميل الطلبات...
-                            </td>
-                        </tr>
-                    </tbody>
-
-                </table>
-            </div>
-
         </section>
 
     </main>
 
-    <!-- Footer -->
     <footer class="khedma-footer" dir="rtl" aria-label="تذييل موقع خدمة">
 
         <div class="footer-main">
 
             <section class="footer-brand">
-                <a class="footer-logo" href="admin-dashboard.html">خدمه</a>
+                <a class="footer-logo" href="admin-dashboard.html">خدمة</a>
                 <p class="footer-description">
                     خدمات البيت الموثوقة في مكان واحد.
                 </p>
@@ -129,17 +106,13 @@
 
             <section>
                 <h2 class="footer-heading">محتاج مساعدة؟</h2>
-
                 <ul class="footer-links">
-                    <li>
-                        <a href="mailto:khedma@gmail.com">تواصل معانا</a>
-                    </li>
+                    <li><a href="mailto:khedma@gmail.com">تواصل معانا</a></li>
                 </ul>
             </section>
 
             <section class="footer-contact">
                 <h2 class="footer-heading">تواصل معانا</h2>
-
                 <p class="footer-description">
                     يسعدنا تواصلك معانا على فيسبوك أو البريد الإلكتروني.
                 </p>
@@ -166,5 +139,4 @@
     </footer>
 
 </body>
-
 </html>
