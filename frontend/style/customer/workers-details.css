@@ -164,7 +164,7 @@
 }
 
 /* Service Request Form */
-.worker-booking-box h2 { margin: 0 0 8px; color: #12345b; font-size: 19px; }
+.worker-booking-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:20px; min-width:280px; box-sizing:border-box; }\n.worker-booking-box h2 { margin: 0 0 8px; color: #12345b; font-size: 19px; }
 .worker-booking-box > p { margin: 0 0 16px; color: #64748b; font-size: 13px; line-height: 1.7; }
 .worker-booking-box form { display: flex; flex-direction: column; gap: 10px; }
 .worker-booking-box label { font-size: 13px; font-weight: 700; color: #374151; }
