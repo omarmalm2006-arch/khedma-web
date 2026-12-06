@@ -7,7 +7,7 @@
 const CONFIG = {
   API_URL: "../../backend/auth/login.php",
   CSRF_URL: "../../backend/auth/csrf-token.php",
-  SUCCESS_URL: "../index.html",
+  SUCCESS_URL: "customer/index.html",
   WORKER_URL: "request-status.html",
 };
 
@@ -157,6 +157,17 @@ form.addEventListener("submit", async (e) => {
 const approvalStatus = data.approval_status;
 
 let redirectUrl = CONFIG.SUCCESS_URL;
+
+const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
+if (
+  userRole === "customer" &&
+  requestedRedirect &&
+  requestedRedirect.startsWith("customer/") &&
+  !requestedRedirect.includes("..") &&
+  !requestedRedirect.startsWith("//")
+) {
+  redirectUrl = requestedRedirect;
+}
 
 /* Redirect Worker based on approval status */
 
