@@ -3,7 +3,6 @@
   const $ = (id) => document.getElementById(id);
   const list = $("requests-list");
   const filtersBox = $("request-filters");
-  let role = null;
   let currentFilter = "all";
   let requests = [];
 
@@ -116,17 +115,15 @@
   }
 
   function render() {
-    $("page-title").textContent = role === "worker" ? "طلبات الخدمة" : "طلباتي";
-    $("page-subtitle").textContent = role === "worker"
-      ? "راجع طلبات العملاء وحدد حالة كل طلب."
-      : "تابع حالة طلبات الخدمات التي أرسلتها.";
+    $("page-title").textContent = "طلباتي";
+    $("page-subtitle").textContent = "تابع حالة طلبات الخدمات التي أرسلتها.";
     renderFilters();
     const visible = currentFilter === "all" ? requests : requests.filter((item) => item.status === currentFilter);
     if (!visible.length) {
-      list.innerHTML = `<div class="requests-empty"><i class="fa-regular fa-clipboard"></i><h2>${role === "worker" ? "مفيش طلبات هنا لسه" : "لسه مبعتش أي طلب خدمة"}</h2><p>${role === "worker" ? "لما عميل يطلب خدمتك، الطلب هيظهر هنا." : "ابدأ بالبحث عن العامل المناسب واطلب الخدمة."}</p></div>`;
+      list.innerHTML = '<div class="requests-empty"><i class="fa-regular fa-clipboard"></i><h2>لسه مبعتش أي طلب خدمة</h2><p>ابدأ بالبحث عن العامل المناسب واطلب الخدمة.</p></div>';
       return;
     }
-    list.innerHTML = visible.map((item) => role === "worker" ? workerCard(item) : customerCard(item)).join("");
+    list.innerHTML = visible.map(customerCard).join("");
     list.querySelectorAll("[data-status]").forEach((button) => {
       button.addEventListener("click", () => updateStatus(button));
     });
@@ -165,11 +162,17 @@
 
   async function start() {
     try {
-      const response = await fetch("../../backend/auth/check-session.php", { credentials: "same-origin" });
+      const response = await fetch("../../backend/auth/check-session.php", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
       const session = await response.json();
-      if (!session.logged_in || !session.user_id) throw new Error("سجّل دخولك عشان تتابع طلباتك.");
-      if (!["customer", "worker"].includes(session.user_role)) throw new Error("الطلبات متاحة لحساب العميل أو مقدم الخدمة.");
-      role = session.user_role;
+      if (!response.ok || !session.logged_in || !session.user_id) {
+        throw new Error("سجّل دخولك عشان تتابع طلباتك.");
+      }
+      if (session.user_role !== "customer") {
+        throw new Error("الصفحة دي مخصصة لحساب العميل فقط.");
+      }
       await loadRequests();
     } catch (error) {
       list.innerHTML = `<div class="requests-empty"><i class="fa-solid fa-lock"></i><h2>تعذر تحميل الطلبات</h2><p>${safe(error.message)}</p><a href="./login.html">تسجيل الدخول</a></div>`;
