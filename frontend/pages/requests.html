@@ -14,8 +14,8 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
     />
 
-    <link rel="stylesheet" href="../css/customer/style.css" />
-    <link rel="stylesheet" href="../css/customer/header.css" />
+    <link rel="stylesheet" href="../style/customer/style.css" />
+    <link rel="stylesheet" href="../style/customer/header.css" />
     <link rel="stylesheet" href="../style/requests.css" />
   </head>
 
@@ -58,17 +58,8 @@
     </main>
 
     <div id="site-footer"></div>
-    <script>
-  fetch("./footer.html")
-    .then(response => response.text())
-    .then(html => {
-      document.getElementById("site-footer").innerHTML = html;
-    });
-</script>
-
-    <script src="../js/customer/header.js"></script>
+<script src="../js/customer/header.js"></script>
     <script src="../js/requests.js"></script>
-    <div id="footer-container"></div>
 
   </body>
 </html>
