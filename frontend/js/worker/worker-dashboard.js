@@ -44,8 +44,8 @@ function render(items){
     const meta=document.createElement('div');
     meta.className='meta';
     meta.textContent='العميل: '+item.customer_name+' | المكان: '+item.service_location+' | التاريخ: '+item.created_at+(item.customer_phone?' | الهاتف: '+item.customer_phone:'');
-    if(item.description){const description=document.createElement('p');description.className='request-description';description.textContent='تفاصيل الطلب: '+item.description;card.append(description);}
     card.append(title,status,meta);
+    if(item.description){const description=document.createElement('p');description.className='request-description';description.textContent='تفاصيل الطلب: '+item.description;card.append(description);}
     const actions=document.createElement('div');
     actions.className='actions';
     const add=(label,next,cls)=>{
