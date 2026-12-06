@@ -2,7 +2,8 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const formFields = ['fullName', 'phone', 'category', 'location', 'experience', 'addressDetails', 'bio'];
+// Name and email are read-only profile information; only editable fields belong here.
+const formFields = ['phone', 'category', 'location', 'experience', 'addressDetails', 'bio'];
 let csrf = '';
 let isEditing = false;
 
@@ -40,6 +41,10 @@ function setEditing(enabled) {
     formFields.forEach(id => {
         $(id).disabled = !enabled;
     });
+
+    // Keep these fields disabled even while the rest of the form is being edited.
+    $('fullName').disabled = true;
+    $('email').disabled = true;
 
     $('editBtn').hidden = enabled;
     $('saveBtn').hidden = !enabled;
@@ -102,7 +107,6 @@ $('profileForm').addEventListener('submit', async event => {
                 'X-CSRF-Token': csrf
             },
             body: JSON.stringify({
-                full_name: $('fullName').value.trim(),
                 phone: $('phone').value.trim(),
                 category_id: $('category').value,
                 location: $('location').value.trim(),
