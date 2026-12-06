@@ -20,7 +20,10 @@
 
             const result = await response.json();
 
-            if (result.logged_in !== true) {
+            if (
+                result.logged_in !== true ||
+                result.user_role !== "admin"
+            ) {
                 window.location.replace(LOGIN_URL);
             }
 
