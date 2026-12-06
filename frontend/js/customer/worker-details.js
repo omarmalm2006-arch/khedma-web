@@ -365,6 +365,27 @@ document.addEventListener("DOMContentLoaded", async function () {
                 submitButton.disabled = true;
                 message.textContent = "جاري إرسال التقييم...";
 
+                // Get CSRF Token.
+                const csrfResponse = await fetch(
+                    "../../../backend/auth/csrf-token.php",
+                    {
+                        credentials: "same-origin"
+                    }
+                );
+
+                const csrfData = await csrfResponse.json();
+
+                if (
+                    !csrfResponse.ok ||
+                    !csrfData.success ||
+                    !csrfData.csrf_token
+                ) {
+                    throw new Error(
+                        "تعذر التحقق الأمني. حدّث الصفحة وحاول مرة أخرى."
+                    );
+                }
+
+                // Submit review.
                 const response = await fetch(
                     `${API_BASE}add-review.php`,
                     {
@@ -376,7 +397,8 @@ document.addEventListener("DOMContentLoaded", async function () {
                         body: JSON.stringify({
                             worker_id: workerId,
                             rating: Number(selectedRating.value),
-                            comment: comment
+                            comment: comment,
+                            csrf_token: csrfData.csrf_token
                         })
                     }
                 );
