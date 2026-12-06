@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const tableBody = document.getElementById("requests-table-body");
     const statusFilter = document.getElementById("status-filter");
 
-    const API_URL = "../../backend/Admin/Get_requests.php";
+    const API_URL = "../../../backend/Admin/Get_requests.php";
 
     let workers = [];
 
@@ -129,3 +129,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadRequests();
 });
+

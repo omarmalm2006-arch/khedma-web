@@ -16,8 +16,8 @@ document.addEventListener("DOMContentLoaded", () => {
         message: document.getElementById("action-message")
     };
 
-    const API_URL = "../../backend/Admin/Get_requests.php";
-    const UPDATE_URL = "../../backend/Admin/Update_requests_status.php";
+    const API_URL = "../../../backend/Admin/Get_requests.php";
+    const UPDATE_URL = "../../../backend/Admin/Update_requests_status.php";
 
     const workerId = new URLSearchParams(window.location.search).get("id");
 
@@ -200,3 +200,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadWorker();
 });
+

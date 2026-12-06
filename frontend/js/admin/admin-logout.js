@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
     const logoutButton = document.getElementById("admin-logout-btn");
 
@@ -6,9 +5,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    const CSRF_URL = "../../backend/auth/csrf-token.php";
-    const LOGOUT_URL = "../../backend/auth/logout.php";
-    const LOGIN_URL = "../pages/login.html";
+    const CSRF_URL = "../../../backend/auth/csrf-token.php";
+    const LOGOUT_URL = "../../../backend/auth/logout.php";
+    const LOGIN_URL = "../login.html";
 
     logoutButton.addEventListener("click", async () => {
         logoutButton.disabled = true;
@@ -63,3 +62,4 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+

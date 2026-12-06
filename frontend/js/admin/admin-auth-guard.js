@@ -1,7 +1,6 @@
-
 (() => {
-    const CHECK_SESSION_URL = "../../backend/auth/check-session.php";
-    const LOGIN_URL = "../pages/login.html";
+    const CHECK_SESSION_URL = "../../../backend/auth/check-session.php";
+    const LOGIN_URL = "../login.html";
 
     async function checkSession() {
         try {
@@ -41,3 +40,4 @@
         }
     });
 })();
+
