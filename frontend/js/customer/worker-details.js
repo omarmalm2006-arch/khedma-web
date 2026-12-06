@@ -8,6 +8,29 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const detailsContainer = document.querySelector(".worker-details-container");
 
+    try {
+        const sessionResponse = await fetch("../../../backend/auth/check-session.php", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+        const sessionData = await sessionResponse.json();
+
+        if (!sessionResponse.ok || sessionData.logged_in !== true) {
+            const returnTo = `customer/worker-details.html${window.location.search}`;
+            window.location.replace(`../login.html?redirect=${encodeURIComponent(returnTo)}`);
+            return;
+        }
+
+        if (sessionData.user_role !== "customer") {
+            showPageError("تفاصيل الفني متاحة لحسابات العملاء فقط.");
+            return;
+        }
+    } catch (error) {
+        console.error("Session check error:", error);
+        showPageError("تعذر التحقق من تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى.");
+        return;
+    }
+
     if (!workerId || !/^\d+$/.test(workerId) || Number(workerId) <= 0) {
         showPageError("رقم الفني غير صحيح.");
         return;
