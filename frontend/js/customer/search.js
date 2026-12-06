@@ -175,8 +175,14 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const response = await fetch(`${API_URL}?${params.toString()}`, {
-            credentials: "same-origin"
+            credentials: "same-origin",
+            cache: "no-store"
         });
+
+        if (response.status === 401) {
+            window.location.replace("../login.html");
+            return null;
+        }
 
         const data = await response.json();
 
@@ -321,6 +327,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const data = await requestWorkers();
 
+            if (!data) {
+                return;
+            }
+
             displayWorkers(data.workers);
 
         } catch (error) {
@@ -339,6 +349,10 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
 
             const initialData = await requestWorkers();
+
+            if (!initialData) {
+                return;
+            }
 
             availableCategories =
                 initialData.filters?.categories || [];
