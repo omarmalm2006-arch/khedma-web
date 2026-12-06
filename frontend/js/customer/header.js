@@ -17,6 +17,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         headerContainer.innerHTML = headerHTML;
 
+        if (window.location.pathname.endsWith("/requests.html")) {
+            headerContainer.querySelectorAll('a[href="index.html"]').forEach(link => link.href = "customer/index.html");
+            headerContainer.querySelectorAll('a[href="search.html"]').forEach(link => link.href = "customer/search.html");
+            headerContainer.querySelectorAll('a[href="../../pages/requests.html"]').forEach(link => link.href = "requests.html");
+            headerContainer.querySelectorAll('a[href="../login.html"]').forEach(link => link.href = "login.html");
+            const logo = headerContainer.querySelector(".logo img");
+            if (logo) logo.src = "../assets/customer/icons/logo.svg";
+        }
+
         const currentPage = window.location.pathname.split("/").pop();
 
         const navLinks = headerContainer.querySelectorAll(".nav-links a");
