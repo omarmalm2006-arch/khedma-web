@@ -1,9 +1,132 @@
 (() => {
 'use strict';
-const $=id=>document.getElementById(id);let csrf='';
-async function call(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options});let d;try{d=await r.json()}catch{throw Error('استجابة غير صحيحة من الخادم')}if(r.status===401){location.href='../login.html';throw Error('سجّل الدخول أولاً')}if(!r.ok||!d.success)throw Error(d.message||'حدث خطأ');return d}
-function message(t,e=false){$('alert').textContent=t;$('alert').className=e?'error':'';$('alert').hidden=false}
-async function load(){const [p,c]=await Promise.all([call('../../../backend/worker/worker-profile.php'),call('../../../backend/auth/categories.php')]);const d=p.data;$('fullName').value=d.full_name||'';$('phone').value=d.phone||'';$('email').value=d.email||'';$('location').value=d.location||'';$('experience').value=d.experience_years??0;$('addressDetails').value=d.address_details||'';$('bio').value=d.bio||'';const s=$('category');s.innerHTML='<option value="">اختر المهنة</option>';(c.categories||[]).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;s.append(o)});s.value=String(d.category_id||'')}
-$('profileForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('saveBtn');b.disabled=true;try{const d=await call('../../../backend/worker/worker-profile.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({full_name:$('fullName').value.trim(),phone:$('phone').value.trim(),category_id:$('category').value,location:$('location').value.trim(),experience_years:$('experience').value,address_details:$('addressDetails').value.trim(),bio:$('bio').value.trim()})});message(d.message||'تم الحفظ')}catch(err){message(err.message,true)}finally{b.disabled=false}});
-(async()=>{try{const d=await call('../../../backend/auth/csrf-token.php');csrf=d.csrf_token;await load()}catch(e){message(e.message,true)}})();
+
+const $ = id => document.getElementById(id);
+const formFields = ['fullName', 'phone', 'category', 'location', 'experience', 'addressDetails', 'bio'];
+let csrf = '';
+let isEditing = false;
+
+async function call(url, options = {}) {
+    const response = await fetch(url, { credentials: 'same-origin', ...options });
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw Error('استجابة غير صحيحة من الخادم');
+    }
+
+    if (response.status === 401) {
+        location.href = '../login.html';
+        throw Error('سجّل الدخول أولاً');
+    }
+
+    if (!response.ok || !data.success) {
+        throw Error(data.message || 'حدث خطأ');
+    }
+
+    return data;
+}
+
+function message(text, isError = false) {
+    $('alert').textContent = text;
+    $('alert').className = isError ? 'error' : '';
+    $('alert').hidden = false;
+}
+
+function setEditing(enabled) {
+    isEditing = enabled;
+
+    formFields.forEach(id => {
+        $(id).disabled = !enabled;
+    });
+
+    $('editBtn').hidden = enabled;
+    $('saveBtn').hidden = !enabled;
+    $('saveBtn').disabled = !enabled;
+}
+
+async function load() {
+    const [profileResponse, categoriesResponse] = await Promise.all([
+        call('../../../backend/worker/worker-profile.php'),
+        call('../../../backend/auth/categories.php')
+    ]);
+
+    const profile = profileResponse.data;
+
+    $('fullName').value = profile.full_name || '';
+    $('phone').value = profile.phone || '';
+    $('email').value = profile.email || '';
+    $('location').value = profile.location || '';
+    $('experience').value = profile.experience_years ?? 0;
+    $('addressDetails').value = profile.address_details || '';
+    $('bio').value = profile.bio || '';
+
+    const categorySelect = $('category');
+    categorySelect.replaceChildren();
+
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'اختر المهنة';
+    categorySelect.appendChild(placeholder);
+
+    (categoriesResponse.categories || []).forEach(category => {
+        const option = document.createElement('option');
+        option.value = category.id;
+        option.textContent = category.name;
+        categorySelect.appendChild(option);
+    });
+
+    categorySelect.value = String(profile.category_id || '');
+    setEditing(false);
+}
+
+$('editBtn').addEventListener('click', () => {
+    $('alert').hidden = true;
+    setEditing(true);
+});
+
+$('profileForm').addEventListener('submit', async event => {
+    event.preventDefault();
+
+    if (!isEditing) return;
+
+    const saveButton = $('saveBtn');
+    saveButton.disabled = true;
+
+    try {
+        const data = await call('../../../backend/worker/worker-profile.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrf
+            },
+            body: JSON.stringify({
+                full_name: $('fullName').value.trim(),
+                phone: $('phone').value.trim(),
+                category_id: $('category').value,
+                location: $('location').value.trim(),
+                experience_years: $('experience').value,
+                address_details: $('addressDetails').value.trim(),
+                bio: $('bio').value.trim()
+            })
+        });
+
+        message(data.message || 'تم حفظ التعديلات بنجاح.');
+        setEditing(false);
+    } catch (error) {
+        message(error.message, true);
+        saveButton.disabled = false;
+    }
+});
+
+(async () => {
+    try {
+        const tokenResponse = await call('../../../backend/auth/csrf-token.php');
+        csrf = tokenResponse.csrf_token;
+        await load();
+    } catch (error) {
+        message(error.message, true);
+    }
+})();
 })();
