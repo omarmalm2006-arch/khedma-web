@@ -94,6 +94,11 @@ $('logoutBtn').addEventListener('click',async()=>{
   }
 });
 
+// Re-check after browser Back/Forward restores this page from the back-forward cache.
+window.addEventListener('pageshow',event=>{
+  if(event.persisted)location.reload();
+});
+
 // Check the server-side session before loading any dashboard data or CSRF token.
 (async()=>{
   try{
