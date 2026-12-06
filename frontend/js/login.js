@@ -8,7 +8,7 @@ const CONFIG = {
   API_URL: "../../backend/auth/login.php",
   CSRF_URL: "../../backend/auth/csrf-token.php",
   SUCCESS_URL: "../index.html",
-  WORKER_URL: "../worker/request-status.html",
+  WORKER_URL: "request-status.html",
 };
 
 const form = document.getElementById("login-form");
@@ -162,7 +162,7 @@ let redirectUrl = CONFIG.SUCCESS_URL;
 
 if (userRole === "worker") {
   if (approvalStatus === "approved") {
-    redirectUrl = "../worker/worker-dashboard.html";
+    redirectUrl = "worker/worker-dashboard.html";
   } else {
     redirectUrl = CONFIG.WORKER_URL;
   }
