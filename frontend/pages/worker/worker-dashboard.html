@@ -9,12 +9,11 @@
 <body>
 <header class="navbar">
 <a class="brand" href="../../index.html"><img src="../../assets/icon/logo.svg" alt="Khedma Logo"><div class="brand-text"><h2>خدمة</h2><p>كل بيت يستاهل حد أمين</p></div></a>
-<nav><a href="../requests.html">حالة الطلب</a><a href="worker-dashboard.html">لوحة التحكم</a></nav>
-<a href="worker-profile.html" class="profile-link" title="الملف الشخصي" aria-label="الملف الشخصي"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path></svg></a>
-<button type="button" id="logoutBtn">تسجيل الخروج</button>
+<nav><a href="worker-dashboard.html" aria-current="page">لوحة التحكم</a></nav>
+<div class="worker-header-actions"><span class="worker-header-greeting">أهلاً، <strong id="workerHeaderName">...</strong></span><button type="button" id="logoutBtn">تسجيل الخروج</button></div>
 </header>
 <main class="container">
-<section class="welcome"><div><small>مساحة العمل</small><h1>أهلاً بيك، <span id="welcomeName">...</span></h1><p>تابع طلبات العملاء وإدارة حالة كل طلب.</p></div><a class="button secondary" href="worker-profile.html">تعديل الملف الشخصي</a></section>
+<section class="welcome"><div><small>مساحة العمل</small><h1>إدارة طلباتك</h1><p>تابع طلبات العملاء وإدارة حالة كل طلب.</p></div><a class="button secondary" href="worker-profile.html">تعديل الملف الشخصي</a></section>
 <div id="alert" class="alert" hidden></div>
 <section class="stats" id="stats"></section>
 <section class="panel"><div class="heading"><div><h2>طلبات الخدمة</h2><p>الطلبات المرسلة إليك من العملاء</p></div><button id="refreshBtn" class="button secondary">تحديث</button></div><div id="requests" class="requests">جارٍ تحميل الطلبات...</div></section>
