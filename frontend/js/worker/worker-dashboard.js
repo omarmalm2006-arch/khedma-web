@@ -87,13 +87,6 @@ async function update(id,status,button){
 }
 
 $('refreshBtn').addEventListener('click',()=>load().catch(e=>alertMsg(e.message,true)));
-$('logoutBtn').addEventListener('click',async()=>{
-  try{
-    await call('../../../backend/auth/logout.php',{method:'POST',headers:{'X-CSRF-Token':csrf}});
-  }finally{
-    location.href='../login.html';
-  }
-});
 
 // Re-check after browser Back/Forward restores this page from the back-forward cache.
 window.addEventListener('pageshow',event=>{
