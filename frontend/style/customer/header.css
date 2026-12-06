@@ -4,9 +4,7 @@ header {
     width: 100%;
     background-color: #ffffff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-    position: sticky;
-    top: 0;
-    z-index: 1000;
+    position: static;
 }
 .navbar {
     max-width: 1240px;
@@ -105,6 +103,29 @@ header {
 
     .nav-links a {
         padding: 6px 9px;
+        font-size: 12px;
+    }
+}
+
+
+/* Customer name shown in the shared header after login */
+.customer-greeting {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.customer-greeting strong {
+    color: #0866c6;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .customer-greeting {
         font-size: 12px;
     }
 }

@@ -222,7 +222,13 @@ async function loadRequestStatus() {
             throw new Error(result.message || "تعذر تحميل بيانات الطلب.");
         }
 
-        // عرض البيانات الحقيقية
+        // Approved workers should use their dashboard, not the application-status page.
+        if (result.data.status === "approved") {
+            window.location.replace("worker/worker-dashboard.html");
+            return;
+        }
+
+        // Keep this page only for workers whose application is still pending or rejected.
         showStatus(result.data.status, result.data);
 
     } catch (error) {
