@@ -1,4 +1,3 @@
-
 <?php
 
 header('Content-Type: application/json; charset=utf-8');
@@ -89,22 +88,7 @@ try {
 
     $worker['reviews'] = $reviewsStmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // 8. صور معرض الأعمال
-    $portfolioStmt = $pdo->prepare("
-        SELECT
-            id,
-            image_path,
-            caption
-        FROM worker_portfolio_images
-        WHERE worker_id = ?
-        ORDER BY sort_order ASC, created_at DESC
-    ");
-
-    $portfolioStmt->execute([$worker_id]);
-
-    $worker['portfolio_images'] = $portfolioStmt->fetchAll(PDO::FETCH_ASSOC);
-
-    // 9. إرجاع البيانات
+    // 8. إرجاع البيانات
     echo json_encode([
         'success' => true,
         'worker' => $worker
