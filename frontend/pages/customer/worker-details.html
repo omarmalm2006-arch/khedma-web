@@ -10,9 +10,9 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <link rel="stylesheet" href="../../css/customer/workers-details.css">
-    <link rel="stylesheet" href="../../css/customer/style.css">
-    <link rel="stylesheet" href="../../css/customer/header.css">
+    <link rel="stylesheet" href="../../style/customer/workers-details.css">
+    <link rel="stylesheet" href="../../style/customer/style.css">
+    <link rel="stylesheet" href="../../style/customer/header.css">
 </head>
 
 <body>
@@ -82,42 +82,22 @@
             </div>
 
             <div class="worker-booking-box">
-
-                <div class="phone-box">
-                    <span class="contact-label">رقم الهاتف</span>
-
-                    <strong id="worker-phone">-</strong>
-                </div>
-
-                <div class="contact-actions">
-
-                    <a
-                        href="#"
-                        id="worker-call-link"
-                        class="contact-btn call-btn">
-
-                        <i class="fa-solid fa-phone"></i>
-                        اتصال
-
-                    </a>
-
-                    <a
-                        href="#"
-                        id="worker-whatsapp-link"
-                        class="contact-btn whatsapp-btn"
-                        target="_blank"
-                        rel="noopener noreferrer">
-
-                        <i class="fa-brands fa-whatsapp"></i>
-                        WhatsApp
-
-                    </a>
-
-                </div>
-
+                <h2><i class="fa-solid fa-clipboard-list"></i> اطلب الخدمة</h2>
+                <p>ابعت طلبك للعامل، ورقم التواصل هيظهر بعد موافقته.</p>
+                <form id="request-service-form">
+                    <input type="hidden" id="request-service-name" name="service_name">
+                    <label for="request-service-location">مكان تنفيذ الخدمة</label>
+                    <input id="request-service-location" name="service_location" type="text" maxlength="255" required placeholder="اكتب عنوان أو منطقة تنفيذ الخدمة">
+                    <label for="request-description">تفاصيل الطلب</label>
+                    <textarea id="request-description" name="description" rows="4" maxlength="5000" placeholder="اشرح محتاج إيه بالتفصيل"></textarea>
+                    <button type="submit" id="send-service-request">
+                        <i class="fa-solid fa-paper-plane"></i> إرسال طلب الخدمة
+                    </button>
+                    <p id="request-form-message" role="status" aria-live="polite"></p>
+                </form>
             </div>
 
-        </section>
+  </section>
 
         <div class="details-content-grid">
 
@@ -137,19 +117,6 @@
                             aria-controls="about-panel">
 
                             نبذة عنه
-
-                        </button>
-
-                        <button
-                            type="button"
-                            class="worker-tab"
-                            id="portfolio-tab"
-                            data-tab="portfolio"
-                            role="tab"
-                            aria-selected="false"
-                            aria-controls="portfolio-panel">
-
-                            معرض الأعمال
 
                         </button>
 
@@ -182,28 +149,6 @@
                         <p id="worker-bio">
                             جاري تحميل بيانات الفني...
                         </p>
-
-                    </div>
-
-                    <div
-                        class="worker-tab-panel"
-                        id="portfolio-panel"
-                        role="tabpanel"
-                        aria-labelledby="portfolio-tab"
-                        hidden>
-
-                        <h2>
-                            <i class="fa-solid fa-images"></i>
-                            معرض الأعمال
-                        </h2>
-
-                        <div id="portfolio-list" class="portfolio-list">
-
-                            <p class="empty-state">
-                                جاري تحميل معرض الأعمال...
-                            </p>
-
-                        </div>
 
                     </div>
 
