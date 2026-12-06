@@ -7,6 +7,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const API_URL = "../../../backend/customer/search.php";
 
+    function resolveProjectAsset(path) {
+        if (!path) return "";
+        const value = String(path);
+        if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) return value;
+        const projectPath = value.replace(/^(?:\.\.\/|\.\/)+/, "");
+        return new URL(projectPath, new URL("../../../", document.baseURI)).href;
+    }
+
     function showMessage(message) {
         if (!workersList) return;
 
@@ -30,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (worker.profile_image) {
 
             const image = document.createElement("img");
-            image.src = worker.profile_image;
+            image.src = resolveProjectAsset(worker.profile_image);
             image.alt = worker.full_name || "صورة الفني";
 
             image.onerror = function () {

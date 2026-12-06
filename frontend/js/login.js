@@ -1,3 +1,4 @@
+
 /* =========================================================
    Khedma - Login
    Connected to backend/auth/login.php
@@ -7,7 +8,8 @@ const CONFIG = {
   API_URL: "../../backend/auth/login.php",
   CSRF_URL: "../../backend/auth/csrf-token.php",
   SUCCESS_URL: "../index.html",
-  WORKER_URL: "../worker/request-status.html",
+  WORKER_STATUS_URL: "request-status.html",
+  WORKER_DASHBOARD_URL: "../worker/worker-dashboard.html",
 };
 
 const form = document.getElementById("login-form");
@@ -81,36 +83,6 @@ function showAlert(message, type) {
   alertBox.hidden = false;
 }
 
-/* ---------- Validate Redirect URL ---------- */
-
-function getSafeRedirectUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const redirect = params.get("redirect");
-
-  if (!redirect || !redirect.startsWith("/") || redirect.startsWith("//")) {
-    return null;
-  }
-
-  try {
-    const targetUrl = new URL(redirect, window.location.origin);
-
-    // منع التحويل إلى موقع خارجي
-    if (targetUrl.origin !== window.location.origin) {
-      return null;
-    }
-
-    // منع الرجوع إلى صفحة تسجيل الدخول نفسها
-    if (targetUrl.pathname === window.location.pathname) {
-      return null;
-    }
-
-    return targetUrl.href;
-
-  } catch (error) {
-    return null;
-  }
-}
-
 /* ---------- Login Form ---------- */
 
 form.addEventListener("submit", async (e) => {
@@ -177,32 +149,17 @@ form.addEventListener("submit", async (e) => {
     /* Successful Login */
 
     if (res.ok && data && data.success) {
+      let redirectUrl = CONFIG.SUCCESS_URL;
+      if (data.user?.role === "worker") {
+        redirectUrl = data.approval_status === "approved"
+          ? CONFIG.WORKER_DASHBOARD_URL
+          : CONFIG.WORKER_STATUS_URL;
+      }
+
       showAlert(
         "تم تسجيل الدخول بنجاح.",
         "success"
       );
-
-      const userRole = data.user?.role;
-      const approvalStatus = data.approval_status;
-
-      let redirectUrl = CONFIG.SUCCESS_URL;
-
-      /* Worker Redirect */
-
-      if (userRole === "worker") {
-
-        if (approvalStatus === "approved") {
-          redirectUrl = "../worker/worker-dashboard.html";
-        } else {
-          redirectUrl = CONFIG.WORKER_URL;
-        }
-
-      } else if (userRole === "customer") {
-
-        // رجوع العميل للصفحة اللي كان بيحاول يفتحها
-        redirectUrl = getSafeRedirectUrl() || CONFIG.SUCCESS_URL;
-
-      }
 
       /* Redirect after success message */
 

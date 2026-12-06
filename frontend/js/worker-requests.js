@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
     const tableBody = document.getElementById("requests-table-body");
     const statusFilter = document.getElementById("status-filter");
@@ -7,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let workers = [];
 
     const statusLabels = {
-         pending: "قيد المراجعة",
+        pending: "قيد المراجعة",
         approved: "مقبول",
         rejected: "مرفوض"
     };
@@ -26,9 +27,9 @@ document.addEventListener("DOMContentLoaded", () => {
         tableBody.appendChild(row);
     }
 
-    async function getRequests(status) {
+    async function getRequests() {
         const response = await fetch(
-            `${API_URL}?status=${status}`,
+            `${API_URL}?status=all`,
             {
                 method: "GET",
                 credentials: "same-origin",
@@ -75,7 +76,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const statusCell = document.createElement("td");
             const statusBadge = document.createElement("span");
 
-            statusBadge.className = `status status-${request.approval_status}`;
+            statusBadge.className =
+                `status status-${request.approval_status}`;
+
             statusBadge.textContent =
                 statusLabels[request.approval_status] || "غير معروف";
 
@@ -114,16 +117,8 @@ document.addEventListener("DOMContentLoaded", () => {
         showMessage("جاري تحميل الطلبات...");
 
         try {
-           const [pending, approved, rejected] = await Promise.all([
-    getRequests("pending"),
-    getRequests("approved"),
-    getRequests("rejected")
-]);
-
-workers = [...pending, ...approved, ...rejected];
-
+            workers = await getRequests();
             filterRequests();
-
         } catch (error) {
             console.error("Requests loading error:", error);
             showMessage("حدث خطأ أثناء تحميل الطلبات. حاول مرة أخرى.");

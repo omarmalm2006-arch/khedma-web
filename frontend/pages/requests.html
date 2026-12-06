@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
   <head>
@@ -23,7 +22,7 @@
   <body>
     <div
       id="header-container"
-      data-header-url="../pages/customer/header.html"
+      data-header-url="customer/header.html"
     ></div>
 
     <main class="requests-page">
@@ -53,15 +52,16 @@
 
       <section class="requests-grid" id="requests-list" aria-live="polite">
         <div class="requests-loading">
-          <span class="loading-spinner"></span>
-          جاري تحميل الطلبات...
+          <span class="loading-spinner"></span> جاري تحميل الطلبات...
         </div>
       </section>
     </main>
 
-    <div id="footer"></div>
+    <div id="site-footer"></div>
+    <script src="../js/footer.js" data-footer-url="./footer.html"></script>
 
     <script src="../js/customer/header.js"></script>
     <script src="../js/requests.js"></script>
+
   </body>
 </html>
