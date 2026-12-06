@@ -22,7 +22,7 @@
   <body>
     <div
       id="header-container"
-      data-header-url="../pages/customer/header.html"
+      data-header-url="customer/header.html"
     ></div>
 
     <main class="requests-page">
@@ -58,17 +58,10 @@
     </main>
 
     <div id="site-footer"></div>
-    <script>
-  fetch("./footer.html")
-    .then(response => response.text())
-    .then(html => {
-      document.getElementById("site-footer").innerHTML = html;
-    });
-</script>
+    <script src="../js/footer.js" data-footer-url="./footer.html"></script>
 
     <script src="../js/customer/header.js"></script>
     <script src="../js/requests.js"></script>
-    <div id="footer-container"></div>
 
   </body>
 </html>

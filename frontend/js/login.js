@@ -8,7 +8,8 @@ const CONFIG = {
   API_URL: "../../backend/auth/login.php",
   CSRF_URL: "../../backend/auth/csrf-token.php",
   SUCCESS_URL: "../index.html",
-  WORKER_URL: "../worker/request-status.html",
+  WORKER_STATUS_URL: "request-status.html",
+  WORKER_DASHBOARD_URL: "../worker/worker-dashboard.html",
 };
 
 const form = document.getElementById("login-form");
@@ -148,25 +149,17 @@ form.addEventListener("submit", async (e) => {
     /* Successful Login */
 
     if (res.ok && data && data.success) {
+      let redirectUrl = CONFIG.SUCCESS_URL;
+      if (data.user?.role === "worker") {
+        redirectUrl = data.approval_status === "approved"
+          ? CONFIG.WORKER_DASHBOARD_URL
+          : CONFIG.WORKER_STATUS_URL;
+      }
+
       showAlert(
         "تم تسجيل الدخول بنجاح.",
         "success"
       );
-
-    const userRole = data.user?.role;
-const approvalStatus = data.approval_status;
-
-let redirectUrl = CONFIG.SUCCESS_URL;
-
-/* Redirect Worker based on approval status */
-
-if (userRole === "worker") {
-  if (approvalStatus === "approved") {
-    redirectUrl = "../worker/worker-dashboard.html";
-  } else {
-    redirectUrl = CONFIG.WORKER_URL;
-  }
-}
 
       /* Redirect after success message */
 

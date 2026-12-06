@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="frame-shell">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Khedma</title>
+    <title>Khedma - الرئيسية</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"
       rel="stylesheet"
@@ -12,32 +12,12 @@
     <link rel="stylesheet" href="style/style.css" />
   </head>
 
-  <body>
-    <header class="site-header">
-      <div class="logo">
-        <img src="assets/icon/logo.svg" alt="Khedma Logo" />
-      </div>
-
-      <nav>
-        <ul>
-          <li><a href="#">الرئيسية</a></li>
-          <li><a href="#">ابحث عن فني</a></li>
-          <li><a href="#">تواصل معنا</a></li>
-        </ul>
-      </nav>
-
-      <div class="header-spacer"></div>
-    </header>
-
-    <div id="site-footer"></div>
-
-<script>
-  fetch("./pages/footer.html")
-    .then(response => response.text())
-    .then(html => {
-      document.getElementById("site-footer").innerHTML = html;
-    });
-</script>
-
+  <body class="frame-shell">
+    <main>
+      <iframe
+        src="pages/customer/index.html"
+        title="الصفحة الرئيسية لخدمة"
+      ></iframe>
+    </main>
   </body>
 </html>

@@ -3,31 +3,6 @@
   const STORAGE_KEY = "khedma_requests_frontend_preview_v2";
   const $ = (id) => document.getElementById(id);
 
-  function loadFooter() {
-    fetch("../footer.html")
-      .then((response) => {
-        if (!response.ok) throw new Error("تعذر تحميل الفوتر.");
-        return response.text();
-      })
-      .then((markup) => {
-        const footer = document.getElementById("footer");
-        if (!footer) return;
-
-        footer.innerHTML = markup;
-
-        footer.querySelectorAll(".footer-links a").forEach((link) => {
-          if (link.getAttribute("href") === "index.html")
-            link.href = "../customer/index.html";
-          if (link.getAttribute("href") === "search.html")
-            link.href = "../customer/search.html";
-        });
-
-        const logo = footer.querySelector(".footer-about img");
-        if (logo) logo.src = "../assets/icon/logo.svg";
-      })
-      .catch((error) => console.error("Footer error:", error));
-  }
-
   const list = $("requests-list");
   const filtersBox = $("request-filters");
   let user = null;
@@ -322,6 +297,5 @@
     }
   }
 
-  loadFooter();
   start();
 })();

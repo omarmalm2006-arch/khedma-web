@@ -6,6 +6,14 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const API_BASE = "../../../backend/customer/";
 
+    function resolveProjectAsset(path) {
+        if (!path) return "";
+        const value = String(path);
+        if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) return value;
+        const projectPath = value.replace(/^(?:\.\.\/|\.\/)+/, "");
+        return new URL(projectPath, new URL("../../../", document.baseURI)).href;
+    }
+
     const detailsContainer = document.querySelector(".worker-details-container");
 
     if (!workerId || !/^\d+$/.test(workerId) || Number(workerId) <= 0) {
@@ -145,7 +153,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             imageWrapper.className = "portfolio-item";
 
             const image = document.createElement("img");
-            image.src = imagePath;
+            image.src = resolveProjectAsset(imagePath);
             image.alt = item.caption || "صورة من أعمال الفني";
             image.loading = "lazy";
 
@@ -388,7 +396,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             document.getElementById("worker-img");
 
         if (workerImage && worker.profile_image) {
-            workerImage.src = worker.profile_image;
+            workerImage.src = resolveProjectAsset(worker.profile_image);
         }
 
         setupContactLinks(worker.phone);

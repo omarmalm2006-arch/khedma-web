@@ -30,7 +30,7 @@
                 حالة الطلب
             </a>
 
-            <a href="#" class="dashboard-link">
+            <a href="../worker/worker-dashboard.html" class="dashboard-link">
                 لوحة التحكم
             </a>
         </nav>
@@ -126,12 +126,6 @@
                             <small>سنوات الخبرة</small>
                             <b id="fExp"></b>
                         </div>
-
-                        <div>
-                            <small>سعر بداية الخدمة</small>
-                            <b id="fPrice" class="green"></b>
-                        </div>
-
                     </div>
                 </div>
             </div>
@@ -141,13 +135,6 @@
 <div id="site-footer"></div>
 
 <script src="../js/request-status.js"></script>
-<script>
-    fetch("./footer.html")
-        .then(response => response.text())
-        .then(html => {
-            document.getElementById("site-footer").innerHTML = html;
-        })
-        .catch(error => console.error("Footer loading error:", error));
-</script>
+<script src="../js/footer.js" data-footer-url="./footer.html"></script>
 </body>
 </html>
