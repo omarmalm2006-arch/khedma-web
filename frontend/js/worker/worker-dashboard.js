@@ -24,7 +24,7 @@ function alertMsg(msg,error=false){
 }
 
 function render(items){
-  const keys=['pending','accepted','rejected','completed'];
+  const keys=['pending','accepted','rejected','completed','cancelled'];
   $('stats').innerHTML=[['كل الطلبات',items.length],...keys.map(k=>[labels[k],items.filter(x=>x.status===k).length])]
     .map(([l,n])=>'<div class="stat"><span>'+l+'</span><strong>'+n+'</strong></div>').join('');
   const root=$('requests');
