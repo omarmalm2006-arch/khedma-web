@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const API='../../../backend/worker/requests/';
+const API='../../../backend/requests/';
 const $=id=>document.getElementById(id);
 let csrf='';
 const labels={pending:'قيد الانتظار',accepted:'مقبول',rejected:'مرفوض',completed:'مكتمل',cancelled:'ملغي'};
@@ -44,6 +44,7 @@ function render(items){
     const meta=document.createElement('div');
     meta.className='meta';
     meta.textContent='العميل: '+item.customer_name+' | المكان: '+item.service_location+' | التاريخ: '+item.created_at+(item.customer_phone?' | الهاتف: '+item.customer_phone:'');
+    if(item.description){const description=document.createElement('p');description.className='request-description';description.textContent='تفاصيل الطلب: '+item.description;card.append(description);}
     card.append(title,status,meta);
     const actions=document.createElement('div');
     actions.className='actions';
@@ -65,14 +66,14 @@ function render(items){
 }
 
 async function load(){
-  const d=await call(API+'get-requests.php');
-  render(d.requests||[]);
+  const d=await call(API+'list.php');
+  render(d.data||[]);
 }
 
 async function update(id,status,button){
   button.disabled=true;
   try{
-    await call(API+'update-request-status.php',{
+    await call(API+'update-status.php',{
       method:'POST',
       headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},
       body:JSON.stringify({request_id:id,status})
