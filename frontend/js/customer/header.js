@@ -6,7 +6,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (!headerContainer) return;
 
     try {
-        const response = await fetch("header.html");
+        const headerUrl = headerContainer.dataset.headerUrl || "header.html";
+        const response = await fetch(headerUrl);
 
         if (!response.ok) {
             throw new Error("Failed to load header");
