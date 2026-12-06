@@ -1,17 +1,16 @@
 
-/* =========================================================
+/*
    Khedma - Login
    Connected to backend/auth/login.php
-========================================================= */
+ */
 
 const CONFIG = {
   API_URL: "../../backend/auth/login.php",
   CSRF_URL: "../../backend/auth/csrf-token.php",
-  SUCCESS_URL: "../index.html",
+  SUCCESS_URL: "customer/index.html",
   WORKER_STATUS_URL: "request-status.html",
-  WORKER_DASHBOARD_URL: "../worker/worker-dashboard.html",
+  WORKER_DASHBOARD_URL: "worker/worker-dashboard.html",
 };
-
 const form = document.getElementById("login-form");
 const alertBox = document.getElementById("form-alert");
 const submitBtn = form.querySelector(".submit-btn");
@@ -149,11 +148,34 @@ form.addEventListener("submit", async (e) => {
     /* Successful Login */
 
     if (res.ok && data && data.success) {
+      const userRole = data.user?.role;
+      const approvalStatus = data.approval_status;
+
       let redirectUrl = CONFIG.SUCCESS_URL;
-      if (data.user?.role === "worker") {
-        redirectUrl = data.approval_status === "approved"
-          ? CONFIG.WORKER_DASHBOARD_URL
-          : CONFIG.WORKER_STATUS_URL;
+
+      /* Customer Redirect */
+
+      const requestedRedirect =
+        new URLSearchParams(window.location.search).get("redirect");
+
+      if (
+        userRole === "customer" &&
+        requestedRedirect &&
+        requestedRedirect.startsWith("customer/") &&
+        !requestedRedirect.includes("..") &&
+        !requestedRedirect.startsWith("//")
+      ) {
+        redirectUrl = requestedRedirect;
+      }
+
+      /* Worker Redirect Based on Approval Status */
+
+      if (userRole === "worker") {
+        if (approvalStatus === "approved") {
+          redirectUrl = CONFIG.WORKER_DASHBOARD_URL;
+        } else {
+          redirectUrl = CONFIG.WORKER_STATUS_URL;
+        }
       }
 
       showAlert(

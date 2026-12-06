@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>لوحة العامل | خدمة</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../style/worker/worker-dashboard.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <a class="brand" href="../../index.html">
+            <img src="../../assets/icon/logo.svg" alt="Khedma Logo">
+
+            <div class="brand-text">
+                <h2>خدمة</h2>
+                <p>كل بيت يستاهل حد أمين</p>
+            </div>
+        </a>
+
+        <nav>
+            <a href="worker-dashboard.html" aria-current="page">
+                لوحة التحكم
+            </a>
+        </nav>
+
+        <div class="worker-header-actions">
+            <span class="worker-header-greeting">
+                أهلاً، <strong id="workerHeaderName">...</strong>
+            </span>
+
+            <button type="button" id="logoutBtn">
+                تسجيل الخروج
+            </button>
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <div>
+                <small>مساحة العمل</small>
+                <h1>إدارة طلباتك</h1>
+                <p>تابع طلبات العملاء وإدارة حالة كل طلب.</p>
+            </div>
+
+            <a class="button secondary" href="worker-profile.html">
+                تعديل الملف الشخصي
+            </a>
+        </section>
+
+        <div id="alert" class="alert" hidden></div>
+
+        <section class="stats" id="stats"></section>
+
+        <section class="panel">
+
+            <div class="heading">
+                <div>
+                    <h2>طلبات الخدمة</h2>
+                    <p>الطلبات المرسلة إليك من العملاء</p>
+                </div>
+
+                <button id="refreshBtn" class="button secondary">
+                    تحديث
+                </button>
+            </div>
+
+            <div id="requests" class="requests">
+                جارٍ تحميل الطلبات...
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="../../js/worker/worker-common.js"></script>
+    <script src="../../js/worker/worker-dashboard.js"></script>
+
+</body>
+</html>
