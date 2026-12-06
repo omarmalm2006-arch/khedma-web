@@ -1,5 +1,3 @@
-
-// إعدادات الحالات
 const states = {
     pending: {
         color: "#f59e0b",

@@ -1,25 +1,39 @@
 <?php
 
-// Set JSON response
 header("Content-Type: application/json; charset=UTF-8");
+header("Cache-Control: no-store, no-cache, must-revalidate");
 
-// Check admin authentication
+// Read-only endpoint: GET only (no CSRF check needed, but it returns the token)
+if ($_SERVER["REQUEST_METHOD"] !== "GET") {
+    http_response_code(405);
+
+    exit(json_encode([
+        "success" => false,
+        "message" => "Method not allowed"
+    ], JSON_UNESCAPED_UNICODE));
+}
+
+// Shared authentication and authorization ($adminId, $csrfToken)
 require_once __DIR__ . "/Check_admin.php";
 
-// Database connection
 require_once __DIR__ . "/../config/db.php";
 
-// Get status filter
 $status = $_GET["status"] ?? "pending";
-// Validate status
-if (!is_string($status) || !in_array($status, ["pending", "approved", "rejected", "all"], true)) {
+
+if (
+    !is_string($status) ||
+    !in_array($status, ["pending", "approved", "rejected", "all"], true)
+) {
     http_response_code(400);
-    exit(json_encode(["success" => false, "message" => "Invalid status"], JSON_UNESCAPED_UNICODE));
+
+    exit(json_encode([
+        "success" => false,
+        "message" => "Invalid status"
+    ], JSON_UNESCAPED_UNICODE));
 }
 
 try {
 
-    // Fetch worker applications
     $stmt = $pdo->prepare(
         "SELECT
             wp.id,
@@ -39,10 +53,8 @@ try {
             wp.created_at,
             wp.reviewed_at
          FROM worker_profiles wp
-         INNER JOIN users u
-            ON u.id = wp.user_id
-         LEFT JOIN categories c
-            ON c.id = wp.category_id
+         INNER JOIN users u ON u.id = wp.user_id
+         LEFT JOIN categories c ON c.id = wp.category_id
          WHERE (? = 'all' OR wp.approval_status = ?)
          ORDER BY wp.created_at DESC"
     );
@@ -51,15 +63,14 @@ try {
 
     $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Return requests and CSRF token
     echo json_encode([
         "success" => true,
-        "csrf_token" => $_SESSION["csrf_token"],
+        "csrf_token" => $csrfToken,
         "data" => $requests
     ], JSON_UNESCAPED_UNICODE);
+
 } catch (PDOException $e) {
 
-    // Log database error
     error_log("Get Requests Error: " . $e->getMessage());
 
     http_response_code(500);

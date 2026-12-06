@@ -153,15 +153,20 @@ form.addEventListener("submit", async (e) => {
         "success"
       );
 
-      const userRole = data.user?.role;
+    const userRole = data.user?.role;
+const approvalStatus = data.approval_status;
 
-      let redirectUrl = CONFIG.SUCCESS_URL;
+let redirectUrl = CONFIG.SUCCESS_URL;
 
-      /* Redirect Worker */
+/* Redirect Worker based on approval status */
 
-      if (userRole === "worker") {
-        redirectUrl = CONFIG.WORKER_URL;
-      }
+if (userRole === "worker") {
+  if (approvalStatus === "approved") {
+    redirectUrl = "../worker/worker-dashboard.html";
+  } else {
+    redirectUrl = CONFIG.WORKER_URL;
+  }
+}
 
       /* Redirect after success message */
 
