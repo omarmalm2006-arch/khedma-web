@@ -8,56 +8,58 @@
 
     <title>خدمة | تفاصيل الفني</title>
 
+    <!-- Font Awesome -->
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/workers-details.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/footer.css">
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="../css/customer/style.css">
+    <link rel="stylesheet" href="../css/customer/workers-details.css">
 </head>
 
 <body>
 
+    <!-- Header -->
     <header>
         <nav class="navbar">
 
             <div class="nav-right">
-                <a href="index.html" class="logo">
+
+                <a href="../index.html" class="logo">
+
                     <span class="logo-icon">
-                        <img src="assests/icons/logo.svg" alt="logo">
+                        <img src="../assets/customer/icons/logo.svg" alt="logo">
                     </span>
 
                     <div class="logo-text">
                         <span class="brand-name">خدمة</span>
                         <span class="brand-tagline">كل بيت يستاهل حد أمين</span>
                     </div>
+
                 </a>
+
             </div>
 
             <ul class="nav-links">
+
                 <li>
-                    <a href="index.html">
+                    <a href="../pages/customer/index.html">
                         <i class="fa-solid fa-house"></i>
                         الرئيسية
                     </a>
                 </li>
 
                 <li>
-                    <a href="search.html">
+                    <a href="../pages/customer/search.html">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         ابحث عن فني
                     </a>
                 </li>
 
-                <li>
-                    <a href="favorites.html">
-                        <i class="fa-regular fa-heart"></i>
-                        المفضلة
-                    </a>
-                </li>
             </ul>
 
             <div class="nav-left">
+
                 <div class="user-role-toggle">
                     <span class="role-btn active">عميل</span>
                     <span class="role-btn">مقدم خدمة</span>
@@ -72,43 +74,53 @@
                     <i class="fa-regular fa-user"></i>
                     دخول
                 </a>
+
             </div>
 
         </nav>
     </header>
 
+    <!-- Main -->
     <main class="worker-details-container">
 
         <!-- Breadcrumb -->
         <div class="breadcrumb">
-            <a href="index.html">الرئيسية</a> /
-            <a href="search.html">البحث</a> /
+
+            <a href="../pages/customer/index.html">الرئيسية</a>
+            /
+            <a href="../pages/customer/search.html">البحث</a>
+            /
             <span id="breadcrumb-name">تفاصيل الفني</span>
+
         </div>
 
-        <!-- Worker Information -->
+        <!-- Worker Hero -->
         <section class="worker-hero-card">
 
             <div class="worker-hero-info">
 
                 <div class="worker-avatar">
+
                     <img
                         id="worker-img"
-                        src="assests/images/كهربائي.jpeg"
+                        src="../assets/customer/images/كهربائي.jpeg"
                         alt="صورة الفني">
 
                     <span class="online-indicator"></span>
+
                 </div>
 
                 <div class="worker-meta">
 
                     <div class="worker-title-badge">
+
                         <h1 id="worker-name">جاري تحميل البيانات...</h1>
 
                         <span class="verified-tag">
                             <i class="fa-solid fa-circle-check"></i>
                             موثوق
                         </span>
+
                     </div>
 
                     <p id="worker-job" class="worker-specialty">-</p>
@@ -119,13 +131,14 @@
                     </p>
 
                     <div class="worker-stats-row">
+
                         <span>
                             <i class="fa-solid fa-briefcase"></i>
                             <strong id="worker-experience">-</strong>
                         </span>
+
                     </div>
 
-                    <!-- Worker Rating Summary -->
                     <div class="worker-rating-summary">
 
                         <strong id="worker-rating-average">--</strong>
@@ -138,62 +151,13 @@
 
                     </div>
 
-                    <!-- Favorite Button -->
-                    <button
-                        type="button"
-                        id="favorite-btn"
-                        class="favorite-btn"
-                        aria-label="إضافة إلى المفضلة">
-
-                        <i class="fa-regular fa-heart"></i>
-                        إضافة إلى المفضلة
-
-                    </button>
-
-                </div>
-
-            </div>
-
-            <!-- Contact Information -->
-            <div class="worker-booking-box">
-
-                <div class="phone-box">
-                    <span class="contact-label">رقم الهاتف</span>
-
-                    <strong id="worker-phone">-</strong>
-                </div>
-
-                <div class="contact-actions">
-
-                    <a
-                        href="#"
-                        id="worker-call-link"
-                        class="contact-btn call-btn">
-
-                        <i class="fa-solid fa-phone"></i>
-                        اتصال
-
-                    </a>
-
-                    <a
-                        href="#"
-                        id="worker-whatsapp-link"
-                        class="contact-btn whatsapp-btn"
-                        target="_blank"
-                        rel="noopener noreferrer">
-
-                        <i class="fa-brands fa-whatsapp"></i>
-                        WhatsApp
-
-                    </a>
-
                 </div>
 
             </div>
 
         </section>
 
-        <!-- Main Details Layout -->
+        <!-- Details Grid -->
         <div class="details-content-grid">
 
             <!-- Main Column -->
@@ -201,7 +165,7 @@
 
                 <section class="details-card worker-tabs-card">
 
-                    <!-- Tabs Navigation -->
+                    <!-- Tabs -->
                     <div class="worker-tabs" role="tablist">
 
                         <button
@@ -245,7 +209,7 @@
 
                     </div>
 
-                    <!-- About Panel -->
+                    <!-- About -->
                     <div
                         class="worker-tab-panel active"
                         id="about-panel"
@@ -263,7 +227,7 @@
 
                     </div>
 
-                    <!-- Portfolio Panel -->
+                    <!-- Portfolio -->
                     <div
                         class="worker-tab-panel"
                         id="portfolio-panel"
@@ -279,14 +243,14 @@
                         <div id="portfolio-list" class="portfolio-list">
 
                             <p class="empty-state">
-                                جاري تحميل معرض الأعمال...
+                                لا توجد أعمال معروضة حاليًا.
                             </p>
 
                         </div>
 
                     </div>
 
-                    <!-- Reviews Panel -->
+                    <!-- Reviews -->
                     <div
                         class="worker-tab-panel"
                         id="reviews-panel"
@@ -302,8 +266,11 @@
                             </h2>
 
                             <div class="reviews-average">
+
                                 <strong id="reviews-rating-average">--</strong>
+
                                 <i class="fa-solid fa-star rating-star"></i>
+
                             </div>
 
                         </div>
@@ -321,7 +288,7 @@
 
                         </div>
 
-                        <!-- Add Review Form -->
+                        <!-- Add Review -->
                         <section class="add-review-section">
 
                             <h3>
@@ -397,7 +364,9 @@
 
                                 </div>
 
-                                <button type="submit" id="submit-review-btn">
+                                <button
+                                    type="submit"
+                                    id="submit-review-btn">
 
                                     <i class="fa-solid fa-paper-plane"></i>
                                     إرسال التقييم
@@ -435,31 +404,36 @@
                     </p>
 
                     <div class="sidebar-info-row">
+
                         <span>الخبرة</span>
+
                         <strong id="sidebar-experience">-</strong>
+
                     </div>
 
                     <div class="sidebar-info-row">
+
                         <span>التقييم</span>
 
                         <strong>
                             <span id="sidebar-rating-average">--</span>
+
                             <i class="fa-solid fa-star rating-star"></i>
+
                             <span id="sidebar-rating-count">0</span>
                         </strong>
+
                     </div>
 
-                    <a
-                        href="#"
-                        id="sidebar-whatsapp-link"
+                    <button
+                        type="button"
                         class="request-service-btn"
-                        target="_blank"
-                        rel="noopener noreferrer">
+                        id="request-service-btn">
 
-                        <i class="fa-brands fa-whatsapp"></i>
-                        تواصل مع الفني
+                        <i class="fa-solid fa-arrow-left"></i>
+                        اطلب الخدمة
 
-                    </a>
+                    </button>
 
                 </section>
 
@@ -469,9 +443,11 @@
 
     </main>
 
+    <!-- Footer -->
     <div id="footer"></div>
 
-    <script src="js/footer.js"></script>
+    <!-- JavaScript -->
+    <script src="../js/customer/header.js"></script>
     <script src="js/worker-details.js"></script>
 
 </body>

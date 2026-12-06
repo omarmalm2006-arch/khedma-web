@@ -10,7 +10,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const workersList = document.getElementById("workers-list");
     const countNumber = document.getElementById("count-number");
 
-    const API_URL = "../../backend/customer/search.php";
+    const API_URL = "../../../backend/customer/search.php";
+
+    function resolveProjectAsset(path) {
+        if (!path) return "";
+        const value = String(path);
+        if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) return value;
+        const projectPath = value.replace(/^(?:\.\.\/|\.\/)+/, "");
+        return new URL(projectPath, new URL("../../../", document.baseURI)).href;
+    }
 
     if (
         !searchInput ||
@@ -34,12 +42,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const selectedService = urlParams.get("service");
     const initialSearch = urlParams.get("search");
 
-    // Load the name from the URL into the search input.
     if (initialSearch) {
         searchInput.value = initialSearch;
     }
 
-    // Display a message.
     function showMessage(message) {
         workersList.textContent = "";
 
@@ -51,7 +57,6 @@ document.addEventListener("DOMContentLoaded", function () {
         countNumber.textContent = "0";
     }
 
-    // Load categories into the dropdown.
     function loadCategories() {
         availableCategories.forEach(category => {
             const option = document.createElement("option");
@@ -63,7 +68,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Load locations into the dropdown.
     function loadLocations() {
         availableLocations.forEach(location => {
             const option = document.createElement("option");
@@ -75,7 +79,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Normalize Arabic text to make category matching easier.
     function normalizeArabic(text) {
         return String(text || "")
             .trim()
@@ -85,7 +88,6 @@ document.addEventListener("DOMContentLoaded", function () {
             .replace(/ى/g, "ي");
     }
 
-    // Map homepage service slugs to backend category names.
     function selectServiceFromUrl() {
 
         if (!selectedService) {
@@ -155,7 +157,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return false;
     }
 
-    // Request workers from the backend.
     async function requestWorkers() {
 
         const params = new URLSearchParams();
@@ -165,29 +166,31 @@ document.addEventListener("DOMContentLoaded", function () {
         const location = locationSelect.value;
         const minRating = ratingSelect.value;
 
-        // Search by worker name only.
         if (search) {
             params.append("search", search);
         }
 
-        // Filter by profession.
         if (categoryId !== "all") {
             params.append("category_id", categoryId);
         }
 
-        // Filter by location.
         if (location !== "all") {
             params.append("location", location);
         }
 
-        // Filter by minimum rating.
         if (minRating !== "0") {
             params.append("min_rating", minRating);
         }
 
         const response = await fetch(`${API_URL}?${params.toString()}`, {
-            credentials: "same-origin"
+            credentials: "same-origin",
+            cache: "no-store"
         });
+
+        if (response.status === 401) {
+            window.location.replace("../login.html");
+            return null;
+        }
 
         const data = await response.json();
 
@@ -198,7 +201,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return data;
     }
 
-    // Create worker rating display.
     function createRatingDisplay(worker) {
 
         const ratingContainer = document.createElement("div");
@@ -227,22 +229,19 @@ document.addEventListener("DOMContentLoaded", function () {
         return ratingContainer;
     }
 
-    // Create worker card.
     function createWorkerCard(worker) {
 
         const card = document.createElement("article");
         card.className = "search-worker-card";
 
-        // Card body.
         const cardBody = document.createElement("div");
         cardBody.className = "card-body";
 
-        // Worker image.
         if (worker.profile_image) {
 
             const image = document.createElement("img");
 
-            image.src = worker.profile_image;
+            image.src = resolveProjectAsset(worker.profile_image);
             image.alt = worker.full_name || "صورة الفني";
 
             image.onerror = function () {
@@ -252,7 +251,6 @@ document.addEventListener("DOMContentLoaded", function () {
             cardBody.appendChild(image);
         }
 
-        // Worker information.
         const cardInfo = document.createElement("div");
         cardInfo.className = "card-info";
 
@@ -283,7 +281,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         cardBody.appendChild(cardInfo);
 
-        // Card footer.
         const cardFooter = document.createElement("div");
         cardFooter.className = "card-footer";
 
@@ -305,7 +302,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return card;
     }
 
-    // Display workers.
     function displayWorkers(workers) {
 
         workersList.textContent = "";
@@ -326,7 +322,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Load workers.
     async function loadWorkers() {
 
         workersList.textContent = "";
@@ -339,6 +334,10 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
 
             const data = await requestWorkers();
+
+            if (!data) {
+                return;
+            }
 
             displayWorkers(data.workers);
 
@@ -353,12 +352,15 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Initialize search page.
     async function initializeSearchPage() {
 
         try {
 
             const initialData = await requestWorkers();
+
+            if (!initialData) {
+                return;
+            }
 
             availableCategories =
                 initialData.filters?.categories || [];
@@ -396,10 +398,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Apply filters.
     applyButton.addEventListener("click", loadWorkers);
 
-    // Search when pressing Enter.
     searchInput.addEventListener("keydown", function (event) {
 
         if (event.key === "Enter") {
@@ -408,16 +408,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-    // Apply category filter.
     jobSelect.addEventListener("change", loadWorkers);
 
-    // Apply location filter.
     locationSelect.addEventListener("change", loadWorkers);
 
-    // Apply rating filter.
     ratingSelect.addEventListener("change", loadWorkers);
 
-    // Reset filters.
     resetButton.addEventListener("click", function () {
 
         searchInput.value = "";
@@ -429,7 +425,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-    // Start page.
     initializeSearchPage();
 
 });

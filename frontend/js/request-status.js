@@ -13,10 +13,6 @@ const states = {
             ["done", "✓", "تم تقديم الطلب", "تم الإرسال بنجاح", "#0866C6"],
             ["current", "⏱", "مراجعة الإدارة", "قيد المراجعة حاليًا", "#f59e0b"],
             ["wait", "⚑", "القرار النهائي", "في انتظار المراجعة", "#cbd5e1"]
-        ],
-        buttons: [
-            ["تحديث الحالة", true, "refresh"],
-            ["تعديل الطلب", false, "edit"]
         ]
     },
 
@@ -34,9 +30,6 @@ const states = {
             ["done", "✓", "تم تقديم الطلب", "تم الإرسال بنجاح", "#0866C6"],
             ["done", "✓", "مراجعة الإدارة", "اكتملت المراجعة", "#10b981"],
             ["done", "✓", "تمت الموافقة", "أصبحت متاحًا للعملاء", "#10b981"]
-        ],
-        buttons: [
-            ["الانتقال إلى لوحة تحكم العامل", true, "dashboard"]
         ]
     },
 
@@ -53,18 +46,8 @@ const states = {
             ["done", "✓", "تم تقديم الطلب", "تم الإرسال بنجاح", "#0866C6"],
             ["done", "✓", "مراجعة الإدارة", "اكتملت المراجعة", "#ef4444"],
             ["done", "✕", "تم رفض الطلب", "مطلوب اتخاذ إجراء", "#ef4444"]
-        ],
-        buttons: [
-            ["إعادة التقديم وتحديث المستندات", true, "reapply"]
         ]
     }
-};
-
-// روابط الصفحات
-const links = {
-    dashboard: "worker-dashboard.html",
-    reapply: "worker-register.html",
-    edit: "worker-register.html"
 };
 
 // الوصول لعناصر HTML
@@ -146,7 +129,7 @@ function showStatus(status, data) {
             ? data.starting_price + " جنيه"
             : "غير محدد";
 
-    // مراحل الطلب
+    // عرض مراحل الطلب
     $("steps").innerHTML = s.steps.map(
         ([cls, mark, label, sub, color]) => `
             <div class="step ${cls}" style="--c:${color}">
@@ -156,27 +139,68 @@ function showStatus(status, data) {
             </div>
         `
     ).join("");
-
-    // الأزرار
-    $("actions").innerHTML = "";
-
-    s.buttons.forEach(([text, isMain, action]) => {
-        const btn = document.createElement("button");
-
-        btn.className = "btn" + (isMain ? " main" : "");
-        btn.textContent = text;
-
-        btn.onclick = () => {
-            if (action === "refresh") {
-                loadRequestStatus();
-            } else if (links[action]) {
-                location.href = links[action];
-            }
-        };
-
-        $("actions").appendChild(btn);
-    });
 }
+
+// تسجيل الخروج
+async function logout() {
+    const logoutBtn = $("logoutBtn");
+
+    try {
+        logoutBtn.disabled = true;
+        logoutBtn.textContent = "جاري تسجيل الخروج...";
+
+        // الحصول على CSRF Token
+        const csrfResponse = await fetch(
+            "../../backend/auth/csrf-token.php",
+            {
+                method: "GET",
+                credentials: "include",
+                cache: "no-store",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const csrfResult = await csrfResponse.json();
+
+        if (!csrfResponse.ok || !csrfResult.csrf_token) {
+            throw new Error("تعذر الحصول على رمز الحماية.");
+        }
+
+        // إرسال طلب تسجيل الخروج
+        const response = await fetch(
+            "../../backend/auth/logout.php",
+            {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Accept": "application/json",
+                    "X-CSRF-Token": csrfResult.csrf_token
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "تعذر تسجيل الخروج.");
+        }
+
+        // العودة إلى صفحة تسجيل الدخول
+        window.location.href = "login.html";
+
+    } catch (error) {
+        console.error("Logout Error:", error);
+        alert(error.message);
+
+        logoutBtn.disabled = false;
+        logoutBtn.textContent = "تسجيل الخروج";
+    }
+}
+
+// ربط زر تسجيل الخروج
+$("logoutBtn").addEventListener("click", logout);
 
 // جلب حالة الطلب من Backend
 async function loadRequestStatus() {
@@ -198,7 +222,13 @@ async function loadRequestStatus() {
             throw new Error(result.message || "تعذر تحميل بيانات الطلب.");
         }
 
-        // عرض البيانات الحقيقية
+        // Approved workers should use their dashboard, not the application-status page.
+        if (result.data.status === "approved") {
+            window.location.replace("worker/worker-dashboard.html");
+            return;
+        }
+
+        // Keep this page only for workers whose application is still pending or rejected.
         showStatus(result.data.status, result.data);
 
     } catch (error) {
@@ -215,3 +245,4 @@ async function loadRequestStatus() {
 
 // تشغيل الصفحة
 loadRequestStatus();
+

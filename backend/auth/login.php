@@ -1,35 +1,13 @@
 
 <?php
 
-session_start();
+require_once __DIR__ . "/../middleware/auth.php";
 
 header("Content-Type: application/json; charset=UTF-8");
 
-require_once __DIR__ . "/../config/db.php";
-
-// Helper function for JSON responses
-function respond(
-    int $status,
-    string $message,
-    array $data = []
-): void {
-
-    http_response_code($status);
-
-    echo json_encode(
-        array_merge([
-            "success" => $status >= 200 && $status < 300,
-            "message" => $message
-        ], $data),
-        JSON_UNESCAPED_UNICODE
-    );
-
-    exit;
-}
-
 // Allow POST requests only
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    respond(405, "Method not allowed");
+    authJsonResponse(405, "Method not allowed");
 }
 
 // Get JSON input
@@ -40,8 +18,11 @@ $input = json_decode(
 
 // Validate JSON
 if (!is_array($input)) {
-    respond(400, "Invalid JSON data");
+    authJsonResponse(400, "Invalid JSON data");
 }
+
+// Validate CSRF token
+requireCsrfToken($input["csrf_token"] ?? null);
 
 // Get email and password
 $email = trim($input["email"] ?? "");
@@ -49,13 +30,15 @@ $password = $input["password"] ?? "";
 
 // Validate required fields
 if ($email === "" || $password === "") {
-    respond(400, "Email and password are required");
+    authJsonResponse(400, "Email and password are required");
 }
 
 // Validate email format
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    respond(400, "Invalid email format");
+    authJsonResponse(400, "Invalid email format");
 }
+
+require_once __DIR__ . "/../config/db.php";
 
 try {
 
@@ -80,14 +63,18 @@ try {
 
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // Check user and password
-    if (!$user || !password_verify($password, $user["password_hash"])) {
-        respond(401, "Invalid email or password");
+    if (!$user) {
+        authJsonResponse(401, "Invalid email or password");
+    }
+
+    // Check password
+    if (!password_verify($password, $user["password_hash"])) {
+        authJsonResponse(401, "Invalid email or password");
     }
 
     // Check account status
     if ($user["account_status"] !== "active") {
-        respond(403, "Your account is not active");
+        authJsonResponse(403, "Your account is not active");
     }
 
     // Default approval status
@@ -111,7 +98,7 @@ try {
 
         // Worker must have a profile
         if (!$workerProfile) {
-            respond(403, "Worker profile not found");
+            authJsonResponse(403, "Worker profile not found");
         }
 
         $approvalStatus = $workerProfile["approval_status"];
@@ -131,7 +118,7 @@ try {
     unset($user["account_status"]);
 
     // Successful login
-    respond(200, "Login successful", [
+    authJsonResponse(200, "Login successful", [
         "user" => $user,
         "approval_status" => $approvalStatus
     ]);
@@ -139,5 +126,5 @@ try {
 
     error_log("Login Database Error: " . $e->getMessage());
 
-    respond(500, "Something went wrong. Please try again later.");
+    authJsonResponse(500, "Something went wrong. Please try again later.");
 }

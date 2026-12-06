@@ -67,6 +67,42 @@ body {
 .site-header nav ul li a:hover {
     color: #0866C6;
 }
+.header-spacer {
+    justify-self: end;
+}
+.header-spacer a {
+    color: #65676b;
+    font-size: clamp(14px, 1.05vw, 20px);
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s;
+}
+.header-spacer a:hover {
+    color: #0866C6;
+}
+html.frame-shell {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+body.frame-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    display: block;
+    overflow: hidden;
+}
+body.frame-shell main {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+body.frame-shell iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
 .main-content {
     width: 91%;
     max-width: 1900px;

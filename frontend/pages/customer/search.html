@@ -8,69 +8,14 @@
     <title>Khedma - خدماتك بسهولة</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/search.css">
-    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="../../style/customer/style.css">
+    <link rel="stylesheet" href="../../style/customer/search.css">
+    <link rel="stylesheet" href="../../style/customer/header.css">
 </head>
 
 <body>
 
-    <header>
-        <nav class="navbar">
-
-            <div class="nav-right">
-                <a href="index.html" class="logo">
-                    <span class="logo-icon">
-                        <img src="assests/icons/logo.svg" alt="logo">
-                    </span>
-
-                    <div class="logo-text">
-                        <span class="brand-name">خدمة</span>
-                        <span class="brand-tagline">كل بيت يستاهل حد أمين</span>
-                    </div>
-                </a>
-            </div>
-
-            <ul class="nav-links">
-                <li>
-                    <a href="index.html">
-                        <i class="fa-solid fa-house"></i> الرئيسية
-                    </a>
-                </li>
-
-                <li>
-                    <a href="search.html" class="active">
-                        <i class="fa-solid fa-magnifying-glass"></i> ابحث عن فني
-                    </a>
-                </li>
-
-                <li>
-                    <a href="favorites.html">
-                        <i class="fa-regular fa-heart"></i> المفضلة
-                    </a>
-                </li>
-            </ul>
-
-            <div class="nav-left">
-
-                <div class="user-role-toggle">
-                    <span class="role-btn active">عميل</span>
-                    <span class="role-btn">مقدم خدمة</span>
-                    <span class="role-btn">إدارة</span>
-                </div>
-
-                <a href="#" class="icon-btn">
-                    <i class="fa-regular fa-bell"></i>
-                </a>
-
-                <a href="../pages/login.html" class="login-button">
-                    <i class="fa-regular fa-user"></i> دخول
-                </a>
-
-            </div>
-
-        </nav>
-    </header>
+    <div id="header-container"></div>
 
     <main class="search-page-container">
 
@@ -88,7 +33,6 @@
 
         <div class="search-layout">
 
-            <!-- Filters Sidebar -->
             <aside class="filters-sidebar">
 
                 <div class="filter-header">
@@ -105,7 +49,6 @@
                     </button>
                 </div>
 
-                <!-- Search by Name -->
                 <div class="filter-group">
                     <label for="search-keyword">اسم الفني</label>
 
@@ -120,7 +63,6 @@
                     </div>
                 </div>
 
-                <!-- Profession Filter -->
                 <div class="filter-group">
                     <label for="job-select">نوع الخدمة</label>
 
@@ -129,7 +71,6 @@
                     </select>
                 </div>
 
-                <!-- Location Filter -->
                 <div class="filter-group">
                     <label for="location-select">المكان</label>
 
@@ -138,7 +79,6 @@
                     </select>
                 </div>
 
-                <!-- Minimum Rating Filter -->
                 <div class="filter-group">
                     <label for="rating-select">الحد الأدنى للتقييم</label>
 
@@ -161,7 +101,6 @@
 
             </aside>
 
-            <!-- Search Results -->
             <section class="results-section">
 
                 <div class="results-header">
@@ -189,11 +128,10 @@
         </div>
 
     </main>
+     <div id="footer-container"></div>
 
-    <div id="footer"></div>
-
-    <script src="js/footer.js"></script>
-    <script src="js/search.js"></script>
-
+<script src="../../js/footer.js" data-footer-url="../footer.html" data-target="footer-container"></script>
+    <script src="../../js/customer/search.js"></script>
+    <script src="../../js/customer/header.js"></script>
 </body>
 </html>

@@ -21,9 +21,9 @@
 
       <nav>
         <ul>
-          <li><a href="#">الرئيسية</a></li>
-          <li><a href="#">ابحث عن فني</a></li>
-          <li><a href="#">تواصل معنا</a></li>
+          <li><a href="../index.html">الرئيسية</a></li>
+          <li><a href="customer/search.html">ابحث عن فني</a></li>
+          <li><a href="https://www.facebook.com/share/1Br2VrdzyE/">تواصل معنا</a></li>
         </ul>
       </nav>
 
@@ -117,7 +117,7 @@
           </div>
 
           <div class="forgot-password">
-            <a href="#">نسيت كلمة المرور؟</a>
+            <a href="mailto:khedma@gmail.com?subject=استعادة%20كلمة%20المرور">نسيت كلمة المرور؟</a>
           </div>
 
           <button type="submit" class="submit-btn">
@@ -138,13 +138,7 @@
     </main>
         <div id="site-footer"></div>
 
-<script>
-  fetch("./footer.html")
-    .then(response => response.text())
-    .then(html => {
-      document.getElementById("site-footer").innerHTML = html;
-    });
-</script>
+<script src="../js/footer.js" data-footer-url="./footer.html"></script>
     <script src="../js/login.js"></script>
   </body>
 </html>
