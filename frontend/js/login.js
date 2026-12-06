@@ -1,4 +1,3 @@
-
 /* =========================================================
    Khedma - Login
    Connected to backend/auth/login.php
@@ -82,6 +81,36 @@ function showAlert(message, type) {
   alertBox.hidden = false;
 }
 
+/* ---------- Validate Redirect URL ---------- */
+
+function getSafeRedirectUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const redirect = params.get("redirect");
+
+  if (!redirect || !redirect.startsWith("/") || redirect.startsWith("//")) {
+    return null;
+  }
+
+  try {
+    const targetUrl = new URL(redirect, window.location.origin);
+
+    // منع التحويل إلى موقع خارجي
+    if (targetUrl.origin !== window.location.origin) {
+      return null;
+    }
+
+    // منع الرجوع إلى صفحة تسجيل الدخول نفسها
+    if (targetUrl.pathname === window.location.pathname) {
+      return null;
+    }
+
+    return targetUrl.href;
+
+  } catch (error) {
+    return null;
+  }
+}
+
 /* ---------- Login Form ---------- */
 
 form.addEventListener("submit", async (e) => {
@@ -153,20 +182,27 @@ form.addEventListener("submit", async (e) => {
         "success"
       );
 
-    const userRole = data.user?.role;
-const approvalStatus = data.approval_status;
+      const userRole = data.user?.role;
+      const approvalStatus = data.approval_status;
 
-let redirectUrl = CONFIG.SUCCESS_URL;
+      let redirectUrl = CONFIG.SUCCESS_URL;
 
-/* Redirect Worker based on approval status */
+      /* Worker Redirect */
 
-if (userRole === "worker") {
-  if (approvalStatus === "approved") {
-    redirectUrl = "../worker/worker-dashboard.html";
-  } else {
-    redirectUrl = CONFIG.WORKER_URL;
-  }
-}
+      if (userRole === "worker") {
+
+        if (approvalStatus === "approved") {
+          redirectUrl = "../worker/worker-dashboard.html";
+        } else {
+          redirectUrl = CONFIG.WORKER_URL;
+        }
+
+      } else if (userRole === "customer") {
+
+        // رجوع العميل للصفحة اللي كان بيحاول يفتحها
+        redirectUrl = getSafeRedirectUrl() || CONFIG.SUCCESS_URL;
+
+      }
 
       /* Redirect after success message */
 
