@@ -32,7 +32,7 @@ try {
         SELECT
             wp.id,
             u.full_name,
-            u.phone,
+
             c.name AS category_name,
             wp.location,
             wp.experience_years,
@@ -122,27 +122,7 @@ try {
     $worker['reviews'] = $reviewsStmt->fetchAll(PDO::FETCH_ASSOC);
 
 
-    // 6. جلب صور معرض الأعمال
-
-    $portfolioStmt = $pdo->prepare("
-        SELECT
-            id,
-            image_path,
-            caption
-
-        FROM worker_portfolio_images
-
-        WHERE worker_id = ?
-
-        ORDER BY sort_order ASC, created_at DESC
-    ");
-
-    $portfolioStmt->execute([$worker_id]);
-
-    $worker['portfolio_images'] = $portfolioStmt->fetchAll(PDO::FETCH_ASSOC);
-
-
-    // 7. إرجاع بيانات الفني
+    // 6. إرجاع بيانات الفني
 
     echo json_encode([
 
