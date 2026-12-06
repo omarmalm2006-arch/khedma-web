@@ -27,7 +27,7 @@
   }
 
   async function getCsrfToken() {
-    const response = await fetch("../backend/auth/csrf-token.php", { credentials: "same-origin" });
+    const response = await fetch("../../backend/auth/csrf-token.php", { credentials: "same-origin" });
     const data = await response.json();
     if (!response.ok || !data.success || !data.csrf_token) {
       throw new Error("تعذر التحقق الأمني. حدّث الصفحة وحاول مرة أخرى.");
@@ -133,7 +133,7 @@
   }
 
   async function loadRequests() {
-    const response = await fetch("../backend/requests/list.php", { credentials: "same-origin" });
+    const response = await fetch("../../backend/requests/list.php", { credentials: "same-origin" });
     const data = await response.json();
     if (!response.ok || !data.success) throw new Error(data.message || "تعذر تحميل الطلبات.");
     requests = Array.isArray(data.data) ? data.data : [];
@@ -147,7 +147,7 @@
     button.disabled = true;
     try {
       const csrfToken = await getCsrfToken();
-      const response = await fetch("../backend/requests/update-status.php", {
+      const response = await fetch("../../backend/requests/update-status.php", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -165,7 +165,7 @@
 
   async function start() {
     try {
-      const response = await fetch("../backend/auth/check-session.php", { credentials: "same-origin" });
+      const response = await fetch("../../backend/auth/check-session.php", { credentials: "same-origin" });
       const session = await response.json();
       if (!session.logged_in || !session.user_id) throw new Error("سجّل دخولك عشان تتابع طلباتك.");
       if (!["customer", "worker"].includes(session.user_role)) throw new Error("الطلبات متاحة لحساب العميل أو مقدم الخدمة.");
