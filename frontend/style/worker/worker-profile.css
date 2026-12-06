@@ -34,3 +34,9 @@ button:disabled{opacity:.65;cursor:not-allowed}
   form{grid-template-columns:1fr}
   .wide,#saveBtn{grid-column:auto}
 }
+/* Worker header layout: brand on the right, dashboard link, greeting and logout */
+.navbar nav{flex:1}
+.worker-header-actions{display:flex;align-items:center;gap:14px;white-space:nowrap}
+.worker-header-greeting{font-size:13px;color:#61738c}
+.worker-header-greeting strong{color:#0866c6;font-weight:800}
+@media(max-width:600px){.worker-header-actions{margin-right:auto}.navbar nav{order:initial;width:auto;flex:1}}
