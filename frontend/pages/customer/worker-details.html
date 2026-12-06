@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
@@ -22,10 +21,9 @@
     <main class="worker-details-container">
 
         <div class="breadcrumb">
-            <a href="index.html">الرئيسية</a> /
-            <a href="search.html">البحث</a> /
-            <span id="breadcrumb-name">تفاصيل الفني</span>
-        </div>
+            
+            <span id="breadcrumb-name">تفاصيل الفني</span> 
+        </div> 
 
         <section class="worker-hero-card">
 
@@ -66,52 +64,13 @@
                     </div>
 
                     <div class="worker-rating-summary">
-
                         <strong id="worker-rating-average">--</strong>
-
                         <i class="fa-solid fa-star rating-star"></i>
 
                         <span id="worker-rating-count">
                             لا توجد تقييمات بعد
                         </span>
-
                     </div>
-
-                </div>
-
-            </div>
-
-            <div class="worker-booking-box">
-
-                <div class="phone-box">
-                    <span class="contact-label">رقم الهاتف</span>
-
-                    <strong id="worker-phone">-</strong>
-                </div>
-
-                <div class="contact-actions">
-
-                    <a
-                        href="#"
-                        id="worker-call-link"
-                        class="contact-btn call-btn">
-
-                        <i class="fa-solid fa-phone"></i>
-                        اتصال
-
-                    </a>
-
-                    <a
-                        href="#"
-                        id="worker-whatsapp-link"
-                        class="contact-btn whatsapp-btn"
-                        target="_blank"
-                        rel="noopener noreferrer">
-
-                        <i class="fa-brands fa-whatsapp"></i>
-                        WhatsApp
-
-                    </a>
 
                 </div>
 
@@ -137,19 +96,6 @@
                             aria-controls="about-panel">
 
                             نبذة عنه
-
-                        </button>
-
-                        <button
-                            type="button"
-                            class="worker-tab"
-                            id="portfolio-tab"
-                            data-tab="portfolio"
-                            role="tab"
-                            aria-selected="false"
-                            aria-controls="portfolio-panel">
-
-                            معرض الأعمال
 
                         </button>
 
@@ -182,28 +128,6 @@
                         <p id="worker-bio">
                             جاري تحميل بيانات الفني...
                         </p>
-
-                    </div>
-
-                    <div
-                        class="worker-tab-panel"
-                        id="portfolio-panel"
-                        role="tabpanel"
-                        aria-labelledby="portfolio-tab"
-                        hidden>
-
-                        <h2>
-                            <i class="fa-solid fa-images"></i>
-                            معرض الأعمال
-                        </h2>
-
-                        <div id="portfolio-list" class="portfolio-list">
-
-                            <p class="empty-state">
-                                جاري تحميل معرض الأعمال...
-                            </p>
-
-                        </div>
 
                     </div>
 
@@ -255,45 +179,19 @@
 
                                     <div class="rating-options">
 
-                                        <input
-                                            type="radio"
-                                            id="star-5"
-                                            name="rating"
-                                            value="5"
-                                            required>
-
+                                        <input type="radio" id="star-5" name="rating" value="5" required>
                                         <label for="star-5" title="ممتاز">★</label>
 
-                                        <input
-                                            type="radio"
-                                            id="star-4"
-                                            name="rating"
-                                            value="4">
-
+                                        <input type="radio" id="star-4" name="rating" value="4">
                                         <label for="star-4" title="جيد جدًا">★</label>
 
-                                        <input
-                                            type="radio"
-                                            id="star-3"
-                                            name="rating"
-                                            value="3">
-
+                                        <input type="radio" id="star-3" name="rating" value="3">
                                         <label for="star-3" title="جيد">★</label>
 
-                                        <input
-                                            type="radio"
-                                            id="star-2"
-                                            name="rating"
-                                            value="2">
-
+                                        <input type="radio" id="star-2" name="rating" value="2">
                                         <label for="star-2" title="مقبول">★</label>
 
-                                        <input
-                                            type="radio"
-                                            id="star-1"
-                                            name="rating"
-                                            value="1">
-
+                                        <input type="radio" id="star-1" name="rating" value="1">
                                         <label for="star-1" title="ضعيف">★</label>
 
                                     </div>
@@ -316,10 +214,8 @@
                                 </div>
 
                                 <button type="submit" id="submit-review-btn">
-
                                     <i class="fa-solid fa-paper-plane"></i>
                                     إرسال التقييم
-
                                 </button>
 
                                 <p
@@ -366,17 +262,12 @@
                         </strong>
                     </div>
 
-                    <a
-                        href="#"
-                        id="sidebar-whatsapp-link"
-                        class="request-service-btn"
-                        target="_blank"
-                        rel="noopener noreferrer">
-
-                        <i class="fa-brands fa-whatsapp"></i>
-                        تواصل مع الفني
-
-                    </a>
+                    <button
+    type="button"
+    id="sidebar-whatsapp-link"
+    class="request-service-btn">
+    اطلب خدمة
+</button>
 
                 </section>
 
@@ -385,10 +276,12 @@
         </div>
 
     </main>
-     <div id="footer-container"></div>
 
-<script src="../../js/footer.js" data-footer-url="../footer.html" data-target="footer-container"></script>
+    <div id="footer-container"></div>
+
+    <script src="../../js/footer.js" data-footer-url="../footer.html" data-target="footer-container"></script>
     <script src="../../js/customer/worker-details.js"></script>
     <script src="../../js/customer/header.js"></script>
+
 </body>
 </html>
