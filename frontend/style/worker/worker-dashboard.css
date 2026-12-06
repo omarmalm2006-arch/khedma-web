@@ -8,3 +8,10 @@
 .navbar #logoutBtn{background:#fff;color:#bd4242;border:1px solid #f0dada;border-radius:10px;padding:8px 13px;font:700 12px Cairo;cursor:pointer}
 .request-description{margin-top:10px;color:#4b6078;font-size:13px;line-height:1.8}
 @media(max-width:600px){.navbar{flex-wrap:wrap;gap:12px;padding:10px 4%}.navbar nav{order:3;width:100%;justify-content:space-between}.navbar .brand img{width:42px;height:42px}}
+
+/* Worker header layout: brand on the right, dashboard link, greeting and logout */
+.navbar nav{flex:1}
+.worker-header-actions{display:flex;align-items:center;gap:14px;white-space:nowrap}
+.worker-header-greeting{font-size:13px;color:#61738c}
+.worker-header-greeting strong{color:#0866c6;font-weight:800}
+@media(max-width:600px){.worker-header-actions{margin-right:auto}.navbar nav{order:initial;width:auto;flex:1}}
