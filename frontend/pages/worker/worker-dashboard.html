@@ -4,10 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة العامل | خدمة</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/worker/worker-dashboard.css">
+<link rel="stylesheet" href="../../style/worker/worker-dashboard.css">
 </head>
 <body>
-<header><a href="../customer/index.html">خدمة</a><div><span id="workerName">حساب العامل</span><button id="logoutBtn">تسجيل الخروج</button></div></header>
+<header class="navbar">
+<a class="brand" href="../../index.html"><img src="../../assets/icon/logo.svg" alt="Khedma Logo"><div class="brand-text"><h2>خدمة</h2><p>كل بيت يستاهل حد أمين</p></div></a>
+<nav><a href="../requests.html">حالة الطلب</a><a href="worker-dashboard.html">لوحة التحكم</a></nav>
+<a href="worker-profile.html" class="profile-link" title="الملف الشخصي" aria-label="الملف الشخصي"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path></svg></a>
+<button type="button" id="logoutBtn">تسجيل الخروج</button>
+</header>
 <main class="container">
 <section class="welcome"><div><small>مساحة العمل</small><h1>أهلاً بيك، <span id="welcomeName">...</span></h1><p>تابع طلبات العملاء وإدارة حالة كل طلب.</p></div><a class="button secondary" href="worker-profile.html">تعديل الملف الشخصي</a></section>
 <div id="alert" class="alert" hidden></div>
