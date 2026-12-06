@@ -42,7 +42,7 @@
   }
 
   function counts(items) {
-    return Object.fromEntries(["all", "pending", "accepted", "rejected", "completed"].map((key) => [
+    return Object.fromEntries(["all", "pending", "accepted", "rejected", "completed", "cancelled"].map((key) => [
       key, key === "all" ? items.length : items.filter((item) => item.status === key).length
     ]));
   }
@@ -51,7 +51,7 @@
     const total = counts(requests);
     const options = [
       ["all", "كل الطلبات"], ["pending", "قيد الانتظار"],
-      ["accepted", "مقبولة"], ["completed", "مكتملة"], ["rejected", "مرفوضة"]
+      ["accepted", "مقبولة"], ["completed", "مكتملة"], ["rejected", "مرفوضة"], ["cancelled", "ملغاة"]
     ];
     filtersBox.replaceChildren();
     options.forEach(([value, label]) => {
