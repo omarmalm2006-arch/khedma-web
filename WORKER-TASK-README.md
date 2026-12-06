@@ -1,75 +1,81 @@
-# Khedma — Team 3 Worker Features
+# Khedma — Worker and Service Request Workflow
 
-## Implemented worker-side scope
-
-- Worker dashboard and worker profile are separate pages.
-- Worker pages live in `frontend/pages/worker/`.
-- Worker JavaScript lives in `frontend/js/worker/`.
-- Worker CSS lives in `frontend/css/worker/`.
-- No price fields or portfolio/gallery UI or worker portfolio upload API.
-- Existing Aiven tables and historical portfolio records are not dropped or modified.
+## Frontend organization
+- Worker pages: `frontend/pages/worker/`
+- Shared customer/worker requests page: `frontend/pages/requests.html`
+- JavaScript: `frontend/js/`
+- CSS: `frontend/style/`
+- Worker pages share the same navigation and logout behavior.
+- Worker profile and worker dashboard are separate pages.
 
 ## Worker profile
+- `GET backend/worker/worker-profile.php`: returns the authenticated worker's own profile.
+- `POST backend/worker/worker-profile.php`: updates name, phone, profession, location, address details, experience, and bio.
+- Uses shared auth middleware and CSRF validation.
+- No price or portfolio/gallery fields are exposed or edited by the worker UI/API.
 
-- `GET backend/worker/worker-profile.php`: returns the authenticated, approved worker's own profile.
-- `POST backend/worker/worker-profile.php`: updates the authenticated worker's own name, phone, category, location, address details, experience and bio.
-- Uses shared middleware `requireRole('worker')` and `requireCsrfToken()` for writes.
-- Does not read or write starting_price and does not expose portfolio data.
-
-## Worker service requests API
-
-### GET `backend/worker/requests/get-requests.php`
-
-Returns requests assigned to the authenticated worker profile. Uses `service_requests.worker_id = worker_profiles.id` and joins `client_id = users.id`.
-
-Response request fields include:
-- `id`, `service_name`, `service_location`, `status`, `created_at`, `customer_name`.
-- `customer_phone` is NULL while pending, rejected or cancelled; it is returned only for accepted/completed requests.
-
-### POST `backend/worker/requests/update-request-status.php`
+## Service request APIs
+### Customer creates a request
+`POST backend/requests/create.php`
 
 JSON body:
 ```json
-{"request_id": 123, "status": "accepted"}
+{
+  "worker_id": 12,
+  "service_name": "صيانة سباكة",
+  "service_location": "مدينة نصر، القاهرة",
+  "description": "إصلاح تسريب في المطبخ",
+  "csrf_token": "session-csrf-token"
+}
+```
+
+The customer must be logged in. The selected worker must have an approved profile. New requests start as `pending`.
+
+### Customer or worker lists their own requests
+`GET backend/requests/list.php`
+
+- Customer results are scoped to `service_requests.client_id = users.id`.
+- Worker results are scoped to the authenticated worker's `worker_profiles.id`.
+- Worker access requires an approved worker profile.
+- Customer phone and worker phone are returned only when the request is `accepted` or `completed`.
+
+### Worker changes request status
+`POST backend/requests/update-status.php`
+
+JSON body:
+```json
+{"request_id": 123, "status": "accepted", "csrf_token": "session-csrf-token"}
 ```
 
 Allowed transitions:
-- pending → accepted
-- pending → rejected
-- accepted → completed
+- `pending` → `accepted`
+- `pending` → `rejected`
+- `accepted` → `completed`
 
-The endpoint verifies the logged-in worker owns the request and has an approved worker profile. Uses shared role middleware and CSRF protection.
+The endpoint verifies worker role, approved worker profile, request ownership, and CSRF token. A worker can manage multiple independent requests.
 
-## Database compatibility
+## Customer frontend changes
+- Public worker details no longer returns or displays the worker's phone number.
+- Direct call and WhatsApp actions are replaced by a service request form.
+- Portfolio/gallery display is removed.
+- The shared requests page uses the database APIs instead of demo data or localStorage.
+- Customer request history shows worker details, service location, status, and contact only after acceptance.
 
-Uses the existing Aiven `service_requests` table and existing column names:
+## Database
+The existing Aiven `service_requests` table is reused. Existing columns, indexes, foreign keys, and rows are preserved:
 - `client_id` → `users.id`
 - `worker_id` → `worker_profiles.id`
 - `service_name`
 - `service_location`
-- `status`: pending, accepted, rejected, cancelled, completed
+- `status`
 
-No new request table is created. No existing data, columns, indexes, or foreign keys are removed.
+One-time migration: `database/migrations/20261206_service_requests_add_description_and_completed.sql`
+- Adds nullable `description`.
+- Extends the status enum with `completed`, retaining `pending`, `accepted`, `rejected`, and `cancelled`.
+- The migration has NOT been executed. Back up the shared Aiven database and verify the column is absent before running it once.
 
-## Customer team integration contract
-
-Customer-side files are not modified by Team 3. The Customer team must:
-1. Create requests using the existing `client_id`, `worker_id`, `service_name`, and `service_location` columns, setting status to pending.
-2. Provide a customer-owned requests API that lists only the logged-in customer's requests.
-3. Return the worker phone only when that customer's request is accepted or completed.
-4. Keep phone numbers out of public worker-details responses until an accepted request owned by the logged-in customer exists.
-5. Remove portfolio/gallery display and portfolio fields from customer-facing worker details.
-
-## Local setup
-
-The project uses the shared Aiven connection configured in the local, uncommitted `backend/config/db.php`. Never commit database credentials or CA certificates. Run through Apache/XAMPP, not by opening HTML files directly.
-
-## Testing still required
-
-- Run PHP syntax checks on both request endpoints and the profile endpoint.
-- Test with an approved worker account and real requests in Aiven.
-- Verify a worker cannot see or update another worker's requests.
-- Verify phone is absent before acceptance and available after acceptance.
-- Verify pending → accepted/rejected and accepted → completed transitions.
-- Verify unauthorized roles and missing/invalid CSRF tokens are rejected.
-- Customer-side request creation, customer request history, and customer phone visibility remain integration work for the Customer team.
+## Local setup and validation
+- Use the shared Aiven connection in the local, uncommitted `backend/config/db.php`.
+- Never commit database credentials or CA certificates.
+- Run through Apache/XAMPP, not by opening HTML files directly.
+- Run PHP syntax checks and test all request transitions, ownership boundaries, CSRF handling, phone visibility, and frontend asset paths before merging.
