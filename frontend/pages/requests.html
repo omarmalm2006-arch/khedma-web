@@ -1,71 +1,108 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <meta
-      name="description"
-      content="تابع طلبات الخدمات بين العميل ومقدم الخدمة على منصة خدمة"
-    />
+        name="description"
+        content="تابع طلبات الخدمات بين العميل ومقدم الخدمة على منصة خدمة"
+    >
+
     <title>طلبات الخدمة | خدمة</title>
 
     <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-    />
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    >
 
-    <link rel="stylesheet" href="../style/customer/style.css" />
-    <link rel="stylesheet" href="../style/customer/header.css" />
-    <link rel="stylesheet" href="../style/requests.css" />
-  </head>
+    <!-- Customer Styles -->
+    <link rel="stylesheet" href="../style/customer/style.css">
+    <link rel="stylesheet" href="../style/customer/header.css">
 
-  <body>
+    <!-- Requests Styles -->
+    <link rel="stylesheet" href="../style/requests.css">
+
+</head>
+
+<body>
+
+    <!-- Customer Header -->
     <div
-      id="header-container"
-      data-header-url="customer/header.html"
-    ></div>
+        id="header-container"
+        data-header-url="customer/header.html">
+    </div>
 
+    <!-- Requests Content -->
     <main class="requests-page">
-      <section class="requests-heading">
-        <div>
-          <p class="requests-eyebrow">
-            <i class="fa-solid fa-sparkles"></i> خدمة في مكان واحد
-          </p>
-          <h1 id="page-title">طلبات الخدمة</h1>
-          <p id="page-subtitle">تابع حالة طلباتك بسهولة.</p>
+
+        <section class="requests-heading">
+
+            <div>
+
+                <p class="requests-eyebrow">
+                    <i class="fa-solid fa-sparkles"></i>
+                    خدمة في مكان واحد
+                </p>
+
+                <h1 id="page-title">طلبات الخدمة</h1>
+
+                <p id="page-subtitle">
+                    تابع حالة طلباتك بسهولة.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Requests Alert -->
+        <div
+            class="requests-alert"
+            id="requests-alert"
+            role="status"
+            aria-live="polite"
+            hidden>
         </div>
-      </section>
 
-      <div
-        class="requests-alert"
-        id="requests-alert"
-        role="status"
-        aria-live="polite"
-        hidden
-      ></div>
+        <!-- Requests Filters -->
+        <section
+            class="request-filters"
+            id="request-filters"
+            aria-label="تصفية الطلبات">
+        </section>
 
-      <section
-        class="request-filters"
-        id="request-filters"
-        aria-label="تصفية الطلبات"
-      ></section>
+        <!-- Requests List -->
+        <section
+            class="requests-grid"
+            id="requests-list"
+            aria-live="polite">
 
-      <section class="requests-grid" id="requests-list" aria-live="polite">
-        <div class="requests-loading">
-          <span class="loading-spinner"></span> جاري تحميل الطلبات...
-        </div>
-      </section>
+            <div class="requests-loading">
+                <span class="loading-spinner"></span>
+                جاري تحميل الطلبات...
+            </div>
+
+        </section>
+
     </main>
 
+    <!-- Shared Footer -->
     <div id="site-footer"></div>
 
-<script src="../js/customer/header.js"></script>
-
-    <script src="../js/footer.js" data-footer-url="./footer.html"></script>
-
+    <!-- Customer Header Script -->
     <script src="../js/customer/header.js"></script>
 
+    <!-- Shared Footer Script -->
+    <script
+        src="../js/footer.js"
+        data-footer-url="./footer.html"
+        data-target="site-footer">
+    </script>
+
+    <!-- Requests Functionality -->
     <script src="../js/requests.js"></script>
 
-  </body>
+</body>
 </html>

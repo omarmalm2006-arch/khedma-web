@@ -1,41 +1,184 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الملف الشخصي | خدمة</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../style/worker/worker-profile.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>الملف الشخصي | خدمة</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Worker Profile CSS -->
+    <link rel="stylesheet" href="../../style/worker/worker-profile.css">
+
+    <!-- Shared Worker Header CSS -->
+    <link rel="stylesheet" href="../../style/worker/worker-header.css">
+
 </head>
-<body>
-<header class="navbar">
-<a class="brand" href="../../index.html"><img src="../../assets/icon/logo.svg" alt="Khedma Logo"><div class="brand-text"><h2>خدمة</h2><p>كل بيت يستاهل حد أمين</p></div></a>
-<nav><a href="worker-dashboard.html">لوحة التحكم</a></nav>
-<div class="worker-header-actions"><span class="worker-header-greeting">أهلاً، <strong id="workerHeaderName">...</strong></span><button type="button" id="logoutBtn">تسجيل الخروج</button></div>
-</header>
-<main>
-<a href="worker-dashboard.html">← العودة للوحة العامل</a>
-<div class="profile-heading">
-  <h1>البيانات الشخصية والمهنية</h1>
-  <button type="button" id="editBtn" class="edit-button" aria-label="تعديل البيانات" title="تعديل البيانات">
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
-    تعديل البيانات
-  </button>
-</div>
-<div id="alert" hidden></div>
-<form id="profileForm">
-<label>الاسم بالكامل<input id="fullName" required maxlength="120" disabled></label>
-<label>رقم الهاتف<input id="phone" required dir="ltr" disabled></label>
-<label>البريد الإلكتروني<input id="email" disabled></label>
-<label>المهنة<select id="category" required disabled></select></label>
-<label>المنطقة<input id="location" required maxlength="120" disabled></label>
-<label>سنوات الخبرة<input id="experience" type="number" min="0" max="80" required disabled></label>
-<label>العنوان بالتفصيل<input id="addressDetails" maxlength="255" disabled></label>
-<label class="wide">نبذة عنك<textarea id="bio" rows="5" maxlength="10000" disabled></textarea></label>
-<button id="saveBtn" type="submit" hidden disabled>حفظ التعديلات</button>
-</form>
-</main>
-<script src="../../js/worker/worker-common.js"></script>
-<script src="../../js/worker/worker-profile.js"></script>
+
+<body data-logged-in="true">
+
+    <!-- Worker Header -->
+    <div
+        id="worker-header-container"
+        class="worker-header-container"
+        data-header-url="worker-header.html">
+    </div>
+
+    <main>
+
+        <a href="worker-dashboard.html">
+            ← العودة للوحة العامل
+        </a>
+
+        <div class="profile-heading">
+
+            <h1>البيانات الشخصية والمهنية</h1>
+
+            <button
+                type="button"
+                id="editBtn"
+                class="edit-button"
+                aria-label="تعديل البيانات"
+                title="تعديل البيانات">
+
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+
+                </svg>
+
+                تعديل البيانات
+
+            </button>
+
+        </div>
+
+        <div id="alert" hidden></div>
+
+        <!-- Worker Profile Form -->
+        <form id="profileForm">
+
+            <label>
+                الاسم بالكامل
+                <input
+                    id="fullName"
+                    required
+                    maxlength="120"
+                    disabled>
+            </label>
+
+            <label>
+                رقم الهاتف
+                <input
+                    id="phone"
+                    required
+                    dir="ltr"
+                    disabled>
+            </label>
+
+            <label>
+                البريد الإلكتروني
+                <input
+                    id="email"
+                    disabled>
+            </label>
+
+            <label>
+                المهنة
+                <select
+                    id="category"
+                    required
+                    disabled>
+                </select>
+            </label>
+
+            <label>
+                المنطقة
+                <input
+                    id="location"
+                    required
+                    maxlength="120"
+                    disabled>
+            </label>
+
+            <label>
+                سنوات الخبرة
+                <input
+                    id="experience"
+                    type="number"
+                    min="0"
+                    max="80"
+                    required
+                    disabled>
+            </label>
+
+            <label>
+                العنوان بالتفصيل
+                <input
+                    id="addressDetails"
+                    maxlength="255"
+                    disabled>
+            </label>
+
+            <label class="wide">
+                نبذة عنك
+                <textarea
+                    id="bio"
+                    rows="5"
+                    maxlength="10000"
+                    disabled>
+                </textarea>
+            </label>
+
+            <button
+                id="saveBtn"
+                type="submit"
+                hidden
+                disabled>
+                حفظ التعديلات
+            </button>
+
+        </form>
+
+    </main>
+
+    <!-- Shared Footer -->
+    <div id="site-footer"></div>
+
+    <!-- Worker Header Script -->
+    <script src="../../js/worker/worker-header.js"></script>
+
+    <!-- Worker Authentication and Logout -->
+    <script src="../../js/worker/worker-common.js"></script>
+
+    <!-- Worker Profile Functionality -->
+    <script src="../../js/worker/worker-profile.js"></script>
+
+    <!-- Shared Footer Script -->
+    <script
+        src="../../js/footer.js"
+        data-footer-url="../footer.html"
+        data-target="site-footer">
+    </script>
+
 </body>
 </html>

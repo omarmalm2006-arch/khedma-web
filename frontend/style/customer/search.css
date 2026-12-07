@@ -70,17 +70,49 @@
     color: #0866c6;
 }
 
+/* Reset Filters Button */
+
 .reset-btn {
-    background: none;
-    border: none;
-    color: #666;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 9px 16px;
+
+    background-color: #eef5fc;
+    color: #0866c6;
+
+    border: 1px solid #d5e4f5;
+    border-radius: 10px;
+
+    font-family: inherit;
     font-size: 13px;
+    font-weight: 700;
+
     cursor: pointer;
-    text-decoration: underline;
+    text-decoration: none;
+
+    transition: all 0.2s ease;
 }
 
 .reset-btn:hover {
-    color: #0866c6;
+    background-color: #0866c6;
+    color: #ffffff;
+    border-color: #0866c6;
+}
+
+.reset-btn:active {
+    transform: scale(0.97);
+}
+
+.reset-btn:focus-visible {
+    outline: 2px solid #0866c6;
+    outline-offset: 3px;
+}
+
+.reset-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .filter-group {

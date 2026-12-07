@@ -10,6 +10,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../../style/admin/worker-details.css">
@@ -19,12 +20,17 @@
     <script src="../../js/admin/admin-logout.js" defer></script>
 </head>
 
-<body>
+<body data-logged-in="true">
 
+    <!-- Admin Header -->
     <header class="dashboard-header">
 
         <a href="admin-dashboard.html" class="header-logo" aria-label="خدمة">
-            <img src="../../assets/icon/logo.svg" alt="شعار خدمة" class="brand-icon">
+            <img
+                src="../../assets/icon/logo.svg"
+                alt="شعار خدمة"
+                class="brand-icon"
+            >
 
             <span class="brand-info">
                 <span class="brand-name">خدمة</span>
@@ -38,22 +44,31 @@
                 لوحة التحكم
             </a>
 
-            <a href="worker-requests.html"
-               class="nav-link active"
-               aria-current="page">
+            <a
+                href="worker-requests.html"
+                class="nav-link active"
+                aria-current="page"
+            >
                 طلبات العمال
             </a>
 
         </nav>
 
         <div class="header-actions">
-            <button type="button" class="logout-btn" id="admin-logout-btn">
+
+            <button
+                type="button"
+                class="logout-btn"
+                id="admin-logout-btn"
+            >
                 تسجيل الخروج
             </button>
+
         </div>
 
     </header>
 
+    <!-- Worker Details -->
     <main class="details-main">
 
         <section class="welcome-section">
@@ -113,25 +128,42 @@
 
         </section>
 
+        <!-- Admin Decision -->
         <section class="action-section">
 
             <h3 class="section-title">اتخاذ القرار</h3>
 
             <label for="admin-note">ملاحظات القرار:</label>
 
-            <textarea id="admin-note" placeholder="اكتب ملاحظاتك هنا..." rows="4"></textarea>
+            <textarea
+                id="admin-note"
+                placeholder="اكتب ملاحظاتك هنا..."
+                rows="4"
+            ></textarea>
 
             <div class="action-buttons">
 
-                <button type="button" id="accept-btn" class="action-btn accept-btn">
+                <button
+                    type="button"
+                    id="accept-btn"
+                    class="action-btn accept-btn"
+                >
                     قبول الطلب
                 </button>
 
-                <button type="button" id="reject-btn" class="action-btn reject-btn">
+                <button
+                    type="button"
+                    id="reject-btn"
+                    class="action-btn reject-btn"
+                >
                     رفض الطلب
                 </button>
 
-                <button type="button" id="pending-btn" class="action-btn pending-btn">
+                <button
+                    type="button"
+                    id="pending-btn"
+                    class="action-btn pending-btn"
+                >
                     إرجاع إلى قيد المراجعة
                 </button>
 
@@ -143,54 +175,15 @@
 
     </main>
 
-    <footer class="khedma-footer" dir="rtl" aria-label="تذييل موقع خدمة">
+    <!-- Shared Footer -->
+    <div id="site-footer"></div>
 
-        <div class="footer-main">
-
-            <section class="footer-brand">
-                <a class="footer-logo" href="admin-dashboard.html">خدمه</a>
-                <p class="footer-description">
-                    خدمات البيت الموثوقة في مكان واحد.
-                </p>
-            </section>
-
-            <section>
-                <h2 class="footer-heading">محتاج مساعدة؟</h2>
-
-                <ul class="footer-links">
-                    <li>
-                        <a href="mailto:khedma@gmail.com">تواصل معانا</a>
-                    </li>
-                </ul>
-            </section>
-
-            <section class="footer-contact">
-                <h2 class="footer-heading">تواصل معانا</h2>
-
-                <p class="footer-description">
-                    يسعدنا تواصلك معانا على فيسبوك أو البريد الإلكتروني.
-                </p>
-
-                <div class="footer-socials" aria-label="قنوات التواصل">
-                    <a class="social-link"
-                       href="https://www.facebook.com/"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       aria-label="فيسبوك">f</a>
-
-                    <a class="social-link"
-                       href="mailto:khedma@gmail.com"
-                       aria-label="البريد الإلكتروني">@</a>
-                </div>
-            </section>
-
-        </div>
-
-        <div class="footer-bottom">
-            <span>© 2026 خدمه. جميع الحقوق محفوظة.</span>
-        </div>
-
-    </footer>
+    <!-- Footer Script -->
+    <script
+        src="../../js/footer.js"
+        data-footer-url="../footer.html"
+        data-target="site-footer"
+    ></script>
 
 </body>
 </html>
