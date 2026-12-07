@@ -1,4 +1,3 @@
-
 const states = {
     pending: {
         color: "#f59e0b",
@@ -283,17 +282,7 @@ async function loadRequestStatus() {
             );
         }
 
-        // Approved workers should use their dashboard
-        if (result.data.status === "approved") {
-
-            window.location.replace(
-                "worker/worker-dashboard.html"
-            );
-
-            return;
-        }
-
-        // Pending or rejected worker
+        // Display request status for all worker states
         showStatus(result.data.status, result.data);
 
     } catch (error) {

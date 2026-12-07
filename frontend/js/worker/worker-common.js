@@ -1,42 +1,145 @@
+
 (() => {
-  "use strict";
-  const button = document.getElementById("logoutBtn");
-  const nameElement = document.getElementById("workerHeaderName");
+    "use strict";
 
-  // Show the authenticated worker's name in the shared worker header.
-  fetch("../../../backend/auth/check-session.php", {
-    credentials: "same-origin",
-    cache: "no-store"
-  })
-    .then(response => {
-      if (!response.ok) throw new Error("Session check failed");
-      return response.json();
-    })
-    .then(session => {
-      if (session.logged_in !== true || session.user_role !== "worker") {
-        window.location.replace("../login.html");
-        return;
-      }
-      if (nameElement) nameElement.textContent = session.user_name || "حساب العامل";
-    })
-    .catch(error => console.error("Worker header session error:", error));
+    console.log("WORKER COMMON FILE IS RUNNING");
 
-  if (!button) return;
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    try {
-      const response = await fetch("../../../backend/auth/csrf-token.php", { credentials: "same-origin" });
-      const data = await response.json();
-      if (data.csrf_token) {
-        await fetch("../../../backend/auth/logout.php", {
-          method: "POST", credentials: "same-origin",
-          headers: { "X-CSRF-Token": data.csrf_token }
-        });
-      }
-    } catch (error) {
-      console.error("Logout error:", error);
-    } finally {
-      window.location.href = "../login.html";
+    // Resolve paths relative to this script.
+    const scriptUrl = document.currentScript.src;
+    const backendUrl = new URL("../../../backend/", scriptUrl);
+    const loginUrl = new URL("../../pages/login.html", scriptUrl);
+
+    let isLoggingOut = false;
+
+    // Check worker authentication.
+    async function checkWorkerSession() {
+        console.log("Checking worker session...");
+
+        try {
+            const response = await fetch(
+                new URL("auth/check-session.php", backendUrl),
+                {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Session check failed: " + response.status);
+            }
+
+            const session = await response.json();
+
+            console.log("Worker session:", session);
+
+            if (
+                session.logged_in !== true ||
+                session.user_role !== "worker"
+            ) {
+                window.location.replace(loginUrl.href);
+                return;
+            }
+
+            const nameElement =
+                document.getElementById("workerHeaderName");
+
+            if (nameElement) {
+                nameElement.textContent =
+                    session.user_name || "حساب العامل";
+            }
+
+        } catch (error) {
+            console.error("Worker session error:", error);
+        }
     }
-  });
+
+    // Logout handler using event delegation.
+    document.addEventListener("click", async (event) => {
+
+        const target = event.target;
+
+        if (!(target instanceof Element)) return;
+
+        const button = target.closest("#logoutBtn");
+
+        if (!button) return;
+
+        console.log("LOGOUT BUTTON CLICKED");
+
+        if (isLoggingOut || button.disabled) return;
+
+        event.preventDefault();
+
+        isLoggingOut = true;
+        button.disabled = true;
+
+        try {
+            console.log("Logout started");
+
+            // Get CSRF token.
+            const csrfResponse = await fetch(
+                new URL("auth/csrf-token.php", backendUrl),
+                {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                }
+            );
+
+            console.log("CSRF status:", csrfResponse.status);
+
+            if (!csrfResponse.ok) {
+                throw new Error("Failed to get CSRF token");
+            }
+
+            const csrfData = await csrfResponse.json();
+
+            if (!csrfData.csrf_token) {
+                throw new Error("CSRF token is missing");
+            }
+
+            // Send logout request.
+            const logoutResponse = await fetch(
+                new URL("auth/logout.php", backendUrl),
+                {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "X-CSRF-Token": csrfData.csrf_token
+                    }
+                }
+            );
+
+            console.log("Logout status:", logoutResponse.status);
+
+            if (!logoutResponse.ok) {
+                throw new Error("Logout request failed");
+            }
+
+            const logoutData = await logoutResponse.json();
+
+            console.log("Logout response:", logoutData);
+
+            if (logoutData.success !== true) {
+                throw new Error(
+                    logoutData.message || "Logout failed"
+                );
+            }
+
+            console.log("Logout successful. Redirecting...");
+
+            window.location.replace(loginUrl.href);
+
+        } catch (error) {
+            console.error("Logout error:", error);
+
+            alert("حصل خطأ أثناء تسجيل الخروج. راجعي Console.");
+
+            button.disabled = false;
+            isLoggingOut = false;
+        }
+    });
+
+    // Start session check.
+    checkWorkerSession();
+
 })();

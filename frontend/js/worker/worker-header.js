@@ -2,9 +2,7 @@
     "use strict";
 
     async function loadWorkerHeader() {
-        const container = document.getElementById(
-            "worker-header-container"
-        );
+        const container = document.getElementById("worker-header-container");
 
         if (!container) return;
 
@@ -24,7 +22,6 @@
 
             container.innerHTML = await response.text();
 
-            // Resolve links and images relative to the header file.
             container.querySelectorAll("[href], [src]").forEach(element => {
                 ["href", "src"].forEach(attribute => {
                     const value = element.getAttribute(attribute);
@@ -43,10 +40,7 @@
                 });
             });
 
-            // Highlight the current page.
-            const currentPage = window.location.pathname
-                .split("/")
-                .pop();
+            const currentPage = window.location.pathname.split("/").pop();
 
             container.querySelectorAll("[data-page]").forEach(link => {
                 const isActive = link.dataset.page === currentPage;
@@ -60,7 +54,6 @@
                 }
             });
 
-            // Highlight the profile icon when the profile page is open.
             const profileLink = container.querySelector(
                 ".worker-profile-icon"
             );
@@ -70,7 +63,9 @@
                 profileLink.setAttribute("aria-current", "page");
             }
 
-            // Notify page scripts that the header is ready.
+            // Mark header as loaded before notifying other scripts.
+            container.dataset.loaded = "true";
+
             document.dispatchEvent(
                 new CustomEvent("worker-header-loaded")
             );
@@ -81,11 +76,9 @@
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener(
-            "DOMContentLoaded",
-            loadWorkerHeader,
-            { once: true }
-        );
+        document.addEventListener("DOMContentLoaded", loadWorkerHeader, {
+            once: true
+        });
     } else {
         loadWorkerHeader();
     }

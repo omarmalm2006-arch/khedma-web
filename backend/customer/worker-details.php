@@ -1,4 +1,3 @@
-
 <?php
 
 header('Content-Type: application/json; charset=utf-8');
@@ -9,9 +8,6 @@ require_once __DIR__ . '/../middleware/auth.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     authJsonResponse(405, 'Method not allowed');
 }
-
-// 2. السماح للعملاء المسجلين فقط
-requireRole('customer');
 
 // 3. الاتصال بقاعدة البيانات بعد التحقق من الصلاحيات
 require_once __DIR__ . '/../config/db.php';
