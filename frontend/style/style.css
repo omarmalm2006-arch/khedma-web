@@ -275,7 +275,7 @@ body.frame-shell iframe {
 }
 .input-wrap {
     position: relative;
-    margin-bottom: 16px;
+    margin-bottom: 40px;
 }
 .input-icon {
     position: absolute;
@@ -309,20 +309,6 @@ body.frame-shell iframe {
 }
 .input-wrap:focus-within .input-icon {
     color: #0866C6;
-}
-.forgot-password {
-    text-align: right;
-    margin-top: -8px;
-    margin-bottom: 14px;
-}
-.forgot-password a {
-    color: #0866C6;
-    text-decoration: none;
-    font-size: clamp(14px, 1vw, 19px);
-    font-weight: 700;
-}
-.forgot-password a:hover {
-    text-decoration: underline;
 }
 .submit-btn {
     width: 100%;
