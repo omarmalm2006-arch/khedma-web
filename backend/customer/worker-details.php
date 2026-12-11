@@ -35,7 +35,6 @@ try {
         SELECT
             wp.id,
             u.full_name,
-            u.phone,
             c.name AS category_name,
             wp.location,
             wp.experience_years,
@@ -102,7 +101,6 @@ try {
         'success' => true,
         'worker' => $worker
     ], JSON_UNESCAPED_UNICODE);
-
 } catch (PDOException $e) {
 
     error_log("Worker Details Error: " . $e->getMessage());
