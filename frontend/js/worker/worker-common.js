@@ -11,6 +11,45 @@
 
     let isLoggingOut = false;
 
+    // Update worker name after the header is loaded.
+    function updateWorkerHeaderName(session) {
+        const container = document.getElementById(
+            "worker-header-container"
+        );
+
+        if (!container) {
+            console.warn("Worker header container was not found.");
+            return;
+        }
+
+        function updateName() {
+            const nameElement = document.getElementById(
+                "workerHeaderName"
+            );
+
+            if (!nameElement) {
+                console.warn("Worker header name element was not found.");
+                return;
+            }
+
+            nameElement.textContent =
+                session.user_name || "حساب العامل";
+        }
+
+        // Header is already loaded.
+        if (container.dataset.loaded === "true") {
+            updateName();
+            return;
+        }
+
+        // Wait until the header finishes loading.
+        document.addEventListener(
+            "worker-header-loaded",
+            updateName,
+            { once: true }
+        );
+    }
+
     // Check worker authentication.
     async function checkWorkerSession() {
         console.log("Checking worker session...");
@@ -25,7 +64,9 @@
             );
 
             if (!response.ok) {
-                throw new Error("Session check failed: " + response.status);
+                throw new Error(
+                    "Session check failed: " + response.status
+                );
             }
 
             const session = await response.json();
@@ -40,13 +81,8 @@
                 return;
             }
 
-            const nameElement =
-                document.getElementById("workerHeaderName");
-
-            if (nameElement) {
-                nameElement.textContent =
-                    session.user_name || "حساب العامل";
-            }
+            // Update the name after the header is loaded.
+            updateWorkerHeaderName(session);
 
         } catch (error) {
             console.error("Worker session error:", error);
