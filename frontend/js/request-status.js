@@ -1,3 +1,4 @@
+
 const states = {
     pending: {
         color: "#f59e0b",
@@ -163,99 +164,6 @@ function showStatus(status, data) {
         `
     ).join("");
 }
-
-
-// Logout
-async function logout() {
-
-    const logoutBtn = $("logoutBtn");
-
-    if (!logoutBtn) return;
-
-    try {
-
-        logoutBtn.disabled = true;
-        logoutBtn.textContent = "جاري تسجيل الخروج...";
-
-        // Get CSRF Token
-        const csrfResponse = await fetch(
-            "../../backend/auth/csrf-token.php",
-            {
-                method: "GET",
-                credentials: "include",
-                cache: "no-store",
-                headers: {
-                    "Accept": "application/json"
-                }
-            }
-        );
-
-        const csrfResult = await csrfResponse.json();
-
-        if (!csrfResponse.ok || !csrfResult.csrf_token) {
-            throw new Error("تعذر الحصول على رمز الحماية.");
-        }
-
-        // Send logout request
-        const response = await fetch(
-            "../../backend/auth/logout.php",
-            {
-                method: "POST",
-                credentials: "include",
-                headers: {
-                    "Accept": "application/json",
-                    "X-CSRF-Token": csrfResult.csrf_token
-                }
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(
-                result.message || "تعذر تسجيل الخروج."
-            );
-        }
-
-        // Redirect to login
-        window.location.href = "login.html";
-
-    } catch (error) {
-
-        console.error("Logout Error:", error);
-
-        alert(error.message);
-
-        logoutBtn.disabled = false;
-        logoutBtn.textContent = "تسجيل الخروج";
-    }
-}
-
-
-// Bind logout button after worker header loads
-let logoutButtonBound = false;
-
-function bindLogoutButton() {
-
-    const logoutBtn = $("logoutBtn");
-
-    if (!logoutBtn || logoutButtonBound) return;
-
-    logoutButtonBound = true;
-
-    logoutBtn.addEventListener("click", logout);
-}
-
-
-// Listen for dynamically loaded worker header
-document.addEventListener(
-    "worker-header-loaded",
-    bindLogoutButton,
-    { once: true }
-);
-
-// Also handle the case where the header loaded before this script
-bindLogoutButton();
 
 
 // Load request status from Backend

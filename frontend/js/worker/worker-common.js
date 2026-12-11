@@ -36,13 +36,11 @@
                 session.user_name || "حساب العامل";
         }
 
-        // Header is already loaded.
         if (container.dataset.loaded === "true") {
             updateName();
             return;
         }
 
-        // Wait until the header finishes loading.
         document.addEventListener(
             "worker-header-loaded",
             updateName,
@@ -81,11 +79,14 @@
                 return;
             }
 
-            // Update the name after the header is loaded.
             updateWorkerHeaderName(session);
 
         } catch (error) {
             console.error("Worker session error:", error);
+
+            // Do not continue displaying a protected worker page
+            // when session verification fails.
+            window.location.replace(loginUrl.href);
         }
     }
 
@@ -100,8 +101,6 @@
 
         if (!button) return;
 
-        console.log("LOGOUT BUTTON CLICKED");
-
         if (isLoggingOut || button.disabled) return;
 
         event.preventDefault();
@@ -110,7 +109,7 @@
         button.disabled = true;
 
         try {
-            console.log("Logout started");
+            button.textContent = "جاري تسجيل الخروج...";
 
             // Get CSRF token.
             const csrfResponse = await fetch(
@@ -120,8 +119,6 @@
                     cache: "no-store"
                 }
             );
-
-            console.log("CSRF status:", csrfResponse.status);
 
             if (!csrfResponse.ok) {
                 throw new Error("Failed to get CSRF token");
@@ -140,12 +137,11 @@
                     method: "POST",
                     credentials: "same-origin",
                     headers: {
+                        "Accept": "application/json",
                         "X-CSRF-Token": csrfData.csrf_token
                     }
                 }
             );
-
-            console.log("Logout status:", logoutResponse.status);
 
             if (!logoutResponse.ok) {
                 throw new Error("Logout request failed");
@@ -153,24 +149,21 @@
 
             const logoutData = await logoutResponse.json();
 
-            console.log("Logout response:", logoutData);
-
             if (logoutData.success !== true) {
                 throw new Error(
                     logoutData.message || "Logout failed"
                 );
             }
 
-            console.log("Logout successful. Redirecting...");
-
             window.location.replace(loginUrl.href);
 
         } catch (error) {
             console.error("Logout error:", error);
 
-            alert("حصل خطأ أثناء تسجيل الخروج. راجعي Console.");
+            alert("حصل خطأ أثناء تسجيل الخروج. حاول مرة أخرى.");
 
             button.disabled = false;
+            button.textContent = "تسجيل الخروج";
             isLoggingOut = false;
         }
     });
