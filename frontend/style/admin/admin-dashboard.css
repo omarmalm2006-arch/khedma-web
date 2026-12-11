@@ -39,7 +39,11 @@ body {
     align-items: center;
     gap: 20px;
     direction: rtl;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
+
 
 /* Logo */
 
