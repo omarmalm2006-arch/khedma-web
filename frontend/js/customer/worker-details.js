@@ -175,49 +175,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    function setupContactLinks(phone) {
-        const callLink = document.getElementById("worker-call-link");
-
-        const whatsappLink =
-            document.getElementById("worker-whatsapp-link");
-
-        const sidebarWhatsappLink =
-            document.getElementById("sidebar-whatsapp-link");
-
-        const phoneValue = String(phone || "").trim();
-
-        if (!phoneValue) {
-            [callLink, whatsappLink, sidebarWhatsappLink].forEach(link => {
-                if (link) {
-                    link.hidden = true;
-                }
-            });
-
-            return;
-        }
-
-        const phoneDigits = phoneValue.replace(/[^\d+]/g, "");
-
-        if (callLink) {
-            callLink.href = `tel:${phoneDigits}`;
-        }
-
-        let whatsappNumber = phoneValue.replace(/\D/g, "");
-
-        if (whatsappNumber.startsWith("0")) {
-            whatsappNumber = "20" + whatsappNumber.substring(1);
-        }
-
-        const whatsappUrl = `https://wa.me/${whatsappNumber}`;
-
-        if (whatsappLink) {
-            whatsappLink.href = whatsappUrl;
-        }
-
-        if (sidebarWhatsappLink) {
-            sidebarWhatsappLink.href = whatsappUrl;
-        }
-    }
 
     function setupRequestForm() {
         const form = document.getElementById("request-service-form");
@@ -486,8 +443,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         setText("breadcrumb-name", worker.full_name);
         setText("worker-job", worker.category_name);
         setText("worker-location", worker.location);
-        setText("worker-phone", worker.phone);
-
         const serviceNameInput =
             document.getElementById("request-service-name");
 
@@ -518,7 +473,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             );
         }
 
-        setupContactLinks(worker.phone);
+
 
         displayReviews(worker);
 
