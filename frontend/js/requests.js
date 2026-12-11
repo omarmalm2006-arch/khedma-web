@@ -22,7 +22,6 @@
     pending: "قيد الانتظار",
     accepted: "مقبول",
     rejected: "مرفوض",
-    cancelled: "ملغي",
     completed: "مكتمل"
   };
 
@@ -61,7 +60,7 @@
 
   function counts(items) {
     return Object.fromEntries(
-      ["all", "pending", "accepted", "rejected", "completed", "cancelled"].map(
+      ["all", "pending", "accepted", "rejected", "completed"].map(
         (key) => [
           key,
           key === "all"
@@ -80,8 +79,7 @@
       ["pending", "قيد الانتظار"],
       ["accepted", "مقبولة"],
       ["completed", "مكتملة"],
-      ["rejected", "مرفوضة"],
-      ["cancelled", "ملغاة"]
+      ["rejected", "مرفوضة"]
     ];
 
     filtersBox.replaceChildren();
