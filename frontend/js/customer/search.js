@@ -14,10 +14,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function resolveProjectAsset(path) {
         if (!path) return "";
+
         const value = String(path);
-        if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) return value;
+
+        if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) {
+            return value;
+        }
+
         const projectPath = value.replace(/^(?:\.\.\/|\.\/)+/, "");
-        return new URL(projectPath, new URL("../../../", document.baseURI)).href;
+
+        return new URL(
+            projectPath,
+            new URL("../../../", document.baseURI)
+        ).href;
     }
 
     if (
@@ -30,7 +39,9 @@ document.addEventListener("DOMContentLoaded", function () {
         !workersList ||
         !countNumber
     ) {
-        console.error("Search page: one or more required HTML elements are missing.");
+        console.error(
+            "Search page: one or more required HTML elements are missing."
+        );
         return;
     }
 
@@ -47,6 +58,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function showMessage(message) {
+
         workersList.textContent = "";
 
         const paragraph = document.createElement("p");
@@ -58,34 +70,44 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function loadCategories() {
+
         availableCategories.forEach(category => {
+
             const option = document.createElement("option");
 
             option.value = category.id;
             option.textContent = category.name;
 
             jobSelect.appendChild(option);
+
         });
+
     }
 
     function loadLocations() {
+
         availableLocations.forEach(location => {
+
             const option = document.createElement("option");
 
             option.value = location;
             option.textContent = location;
 
             locationSelect.appendChild(option);
+
         });
+
     }
 
     function normalizeArabic(text) {
+
         return String(text || "")
             .trim()
             .toLocaleLowerCase("ar")
             .replace(/[أإآ]/g, "ا")
             .replace(/ة/g, "ه")
             .replace(/ى/g, "ي");
+
     }
 
     function selectServiceFromUrl() {
@@ -144,14 +166,19 @@ document.addEventListener("DOMContentLoaded", function () {
         const normalizedAliases = aliases.map(normalizeArabic);
 
         const matchedCategory = availableCategories.find(category => {
+
             const categoryName = normalizeArabic(category.name);
 
             return normalizedAliases.includes(categoryName);
+
         });
 
         if (matchedCategory) {
+
             jobSelect.value = String(matchedCategory.id);
+
             return jobSelect.value !== "all";
+
         }
 
         return false;
@@ -182,20 +209,20 @@ document.addEventListener("DOMContentLoaded", function () {
             params.append("min_rating", minRating);
         }
 
-        const response = await fetch(`${API_URL}?${params.toString()}`, {
-            credentials: "same-origin",
-            cache: "no-store"
-        });
-
-        if (response.status === 401) {
-            window.location.replace("../login.html");
-            return null;
-        }
+        const response = await fetch(
+            `${API_URL}?${params.toString()}`,
+            {
+                credentials: "same-origin",
+                cache: "no-store"
+            }
+        );
 
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(data.message || "حدث خطأ أثناء تحميل الفنيين.");
+            throw new Error(
+                data.message || "حدث خطأ أثناء تحميل الفنيين."
+            );
         }
 
         return data;
@@ -214,7 +241,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const roundedRating = Math.round(rating);
 
-        stars.textContent = "★".repeat(roundedRating) +
+        stars.textContent =
+            "★".repeat(roundedRating) +
             "☆".repeat(5 - roundedRating);
 
         const ratingText = document.createElement("span");
@@ -249,6 +277,7 @@ document.addEventListener("DOMContentLoaded", function () {
             };
 
             cardBody.appendChild(image);
+
         }
 
         const cardInfo = document.createElement("div");
@@ -259,7 +288,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const workerJob = document.createElement("p");
         workerJob.className = "job-title";
-        workerJob.textContent = worker.category_name || "المهنة غير محددة";
+        workerJob.textContent =
+            worker.category_name || "المهنة غير محددة";
 
         const workerLocation = document.createElement("p");
         workerLocation.className = "location-text";
@@ -268,7 +298,10 @@ document.addEventListener("DOMContentLoaded", function () {
         locationIcon.className = "fa-solid fa-location-dot";
 
         workerLocation.appendChild(locationIcon);
-        workerLocation.append(" " + (worker.location || "غير محدد"));
+
+        workerLocation.append(
+            " " + (worker.location || "غير محدد")
+        );
 
         const ratingDisplay = createRatingDisplay(worker);
 
@@ -313,13 +346,20 @@ document.addEventListener("DOMContentLoaded", function () {
         countNumber.textContent = String(safeWorkers.length);
 
         if (safeWorkers.length === 0) {
+
             showMessage("لا يوجد فنيون مطابقون لبحثك حاليًا.");
+
             return;
         }
 
         safeWorkers.forEach(worker => {
-            workersList.appendChild(createWorkerCard(worker));
+
+            workersList.appendChild(
+                createWorkerCard(worker)
+            );
+
         });
+
     }
 
     async function loadWorkers() {
@@ -350,6 +390,7 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
         }
+
     }
 
     async function initializeSearchPage() {
@@ -376,9 +417,13 @@ document.addEventListener("DOMContentLoaded", function () {
             if (selectedService) {
 
                 if (shouldReload) {
+
                     await loadWorkers();
+
                 } else {
+
                     showMessage("الفئة المطلوبة غير متاحة حاليًا.");
+
                 }
 
             } else {
@@ -396,6 +441,7 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
         }
+
     }
 
     applyButton.addEventListener("click", loadWorkers);

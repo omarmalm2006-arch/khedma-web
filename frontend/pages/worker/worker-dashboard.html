@@ -10,45 +10,33 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Worker Dashboard CSS -->
     <link rel="stylesheet" href="../../style/worker/worker-dashboard.css">
+
+    <!-- Shared Worker Header CSS -->
+    <link rel="stylesheet" href="../../style/worker/worker-header.css">
+
 </head>
 
-<body>
+<body data-logged-in="true">
 
-    <header class="navbar">
+    <!-- Worker Header -->
+    <div
+        id="worker-header-container"
+        class="worker-header-container"
+        data-header-url="worker-header.html">
+    </div>
 
-        <a class="brand" href="../../index.html">
-            <img src="../../assets/icon/logo.svg" alt="Khedma Logo">
-
-            <div class="brand-text">
-                <h2>خدمة</h2>
-                <p>كل بيت يستاهل حد أمين</p>
-            </div>
-        </a>
-
-        <nav>
-            <a href="worker-dashboard.html" aria-current="page">
-                لوحة التحكم
-            </a>
-        </nav>
-
-        <div class="worker-header-actions">
-            <span class="worker-header-greeting">
-                أهلاً، <strong id="workerHeaderName">...</strong>
-            </span>
-
-            <button type="button" id="logoutBtn">
-                تسجيل الخروج
-            </button>
-        </div>
-
-    </header>
-
+    <!-- Dashboard Content -->
     <main class="container">
 
         <section class="welcome">
+
             <div>
                 <small>مساحة العمل</small>
                 <h1>إدارة طلباتك</h1>
@@ -58,15 +46,19 @@
             <a class="button secondary" href="worker-profile.html">
                 تعديل الملف الشخصي
             </a>
+
         </section>
 
         <div id="alert" class="alert" hidden></div>
 
+        <!-- Statistics -->
         <section class="stats" id="stats"></section>
 
+        <!-- Customer Requests -->
         <section class="panel">
 
             <div class="heading">
+
                 <div>
                     <h2>طلبات الخدمة</h2>
                     <p>الطلبات المرسلة إليك من العملاء</p>
@@ -75,6 +67,7 @@
                 <button id="refreshBtn" class="button secondary">
                     تحديث
                 </button>
+
             </div>
 
             <div id="requests" class="requests">
@@ -85,8 +78,24 @@
 
     </main>
 
+    <!-- Shared Footer -->
+    <div id="site-footer"></div>
+
+    <!-- Worker Header Script -->
+    <script src="../../js/worker/worker-header.js"></script>
+
+    <!-- Worker Authentication and Logout -->
     <script src="../../js/worker/worker-common.js"></script>
+
+    <!-- Dashboard Functionality -->
     <script src="../../js/worker/worker-dashboard.js"></script>
+
+    <!-- Footer Script -->
+    <script
+        src="../../js/footer.js"
+        data-footer-url="../footer.html"
+        data-target="site-footer">
+    </script>
 
 </body>
 </html>

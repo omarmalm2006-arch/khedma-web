@@ -1,3 +1,4 @@
+
 const states = {
     pending: {
         color: "#f59e0b",
@@ -50,10 +51,12 @@ const states = {
     }
 };
 
-// الوصول لعناصر HTML
+
+// Access HTML elements
 const $ = (id) => document.getElementById(id);
 
-// تحويل تاريخ قاعدة البيانات إلى صيغة مقروءة
+
+// Format database date
 function formatDate(dateString) {
     if (!dateString) return "غير متاح";
 
@@ -63,15 +66,17 @@ function formatDate(dateString) {
     return `تاريخ التقديم: ${day}/${month}/${year}`;
 }
 
-// عرض حالة الطلب والبيانات الحقيقية
+
+// Display request status and worker information
 function showStatus(status, data) {
+
     const s = states[status];
 
     if (!s) {
         throw new Error("حالة الطلب غير معروفة: " + status);
     }
 
-    // تغيير ألوان الصفحة
+    // Update page colors
     const root = document.documentElement.style;
 
     root.setProperty("--accent", s.color);
@@ -84,36 +89,50 @@ function showStatus(status, data) {
     root.setProperty("--badge-bg", s.color);
     root.setProperty("--accent-color", s.color);
 
-    // تحديث كلاس بطاقة الحالة
+    // Update status card class
     const statusBox = document.querySelector(".status-box");
 
     if (statusBox) {
-        statusBox.classList.remove("pending", "approved", "rejected");
+        statusBox.classList.remove(
+            "pending",
+            "approved",
+            "rejected"
+        );
+
         statusBox.classList.add(status);
     }
 
-    // بيانات الحالة
+    // Status information
     $("icon").textContent = s.icon;
     $("badge").textContent = s.badge;
     $("title").textContent = s.title;
     $("subtitle").textContent = s.subtitle;
     $("noticeTitle").textContent = s.noticeTitle;
 
-    // ملاحظة الإدارة عند الرفض
+    // Display admin rejection note
     $("noticeText").textContent =
         status === "rejected"
-            ? (data.admin_note || "لم يتم توضيح سبب الرفض. يُرجى التواصل مع الإدارة.")
+            ? (
+                data.admin_note ||
+                "لم يتم توضيح سبب الرفض. يُرجى التواصل مع الإدارة."
+            )
             : s.noticeText;
 
-    // بيانات الطلب من API
+    // Request information
     $("reqNumber").textContent = "#" + data.request_number;
+
     $("date").textContent = formatDate(data.created_at);
 
     $("fName").textContent = data.name || "غير متاح";
+
     $("fJob").textContent = data.job || "غير محدد";
+
     $("fPhone").textContent = data.phone || "غير متاح";
 
-    const location = [data.location, data.address_details]
+    const location = [
+        data.location,
+        data.address_details
+    ]
         .filter(Boolean)
         .join(" - ");
 
@@ -124,12 +143,17 @@ function showStatus(status, data) {
             ? data.experience_years + " سنوات"
             : "غير محدد";
 
-    $("fPrice").textContent =
-        data.starting_price != null
-            ? data.starting_price + " جنيه"
-            : "غير محدد";
+    // Display starting price safely
+    const priceElement = $("fPrice");
 
-    // عرض مراحل الطلب
+    if (priceElement) {
+        priceElement.textContent =
+            data.starting_price != null
+                ? data.starting_price + " جنيه"
+                : "غير محدد";
+    }
+
+    // Display request steps
     $("steps").innerHTML = s.steps.map(
         ([cls, mark, label, sub, color]) => `
             <div class="step ${cls}" style="--c:${color}">
@@ -141,70 +165,12 @@ function showStatus(status, data) {
     ).join("");
 }
 
-// تسجيل الخروج
-async function logout() {
-    const logoutBtn = $("logoutBtn");
 
-    try {
-        logoutBtn.disabled = true;
-        logoutBtn.textContent = "جاري تسجيل الخروج...";
-
-        // الحصول على CSRF Token
-        const csrfResponse = await fetch(
-            "../../backend/auth/csrf-token.php",
-            {
-                method: "GET",
-                credentials: "include",
-                cache: "no-store",
-                headers: {
-                    "Accept": "application/json"
-                }
-            }
-        );
-
-        const csrfResult = await csrfResponse.json();
-
-        if (!csrfResponse.ok || !csrfResult.csrf_token) {
-            throw new Error("تعذر الحصول على رمز الحماية.");
-        }
-
-        // إرسال طلب تسجيل الخروج
-        const response = await fetch(
-            "../../backend/auth/logout.php",
-            {
-                method: "POST",
-                credentials: "include",
-                headers: {
-                    "Accept": "application/json",
-                    "X-CSRF-Token": csrfResult.csrf_token
-                }
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || "تعذر تسجيل الخروج.");
-        }
-
-        // العودة إلى صفحة تسجيل الدخول
-        window.location.href = "login.html";
-
-    } catch (error) {
-        console.error("Logout Error:", error);
-        alert(error.message);
-
-        logoutBtn.disabled = false;
-        logoutBtn.textContent = "تسجيل الخروج";
-    }
-}
-
-// ربط زر تسجيل الخروج
-$("logoutBtn").addEventListener("click", logout);
-
-// جلب حالة الطلب من Backend
+// Load request status from Backend
 async function loadRequestStatus() {
+
     try {
+
         const response = await fetch(
             "../../backend/auth/get-request-status.php",
             {
@@ -219,30 +185,29 @@ async function loadRequestStatus() {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-            throw new Error(result.message || "تعذر تحميل بيانات الطلب.");
+            throw new Error(
+                result.message || "تعذر تحميل بيانات الطلب."
+            );
         }
 
-        // Approved workers should use their dashboard, not the application-status page.
-        if (result.data.status === "approved") {
-            window.location.replace("worker/worker-dashboard.html");
-            return;
-        }
-
-        // Keep this page only for workers whose application is still pending or rejected.
+        // Display request status for all worker states
         showStatus(result.data.status, result.data);
 
     } catch (error) {
+
         console.error("Request Status Error:", error);
 
         $("title").textContent = "تعذر تحميل حالة الطلب";
+
         $("subtitle").textContent =
             "حدثت مشكلة أثناء جلب بياناتك. حاول تحديث الصفحة مرة أخرى.";
 
         $("noticeTitle").textContent = "تنبيه:";
+
         $("noticeText").textContent = error.message;
     }
 }
 
-// تشغيل الصفحة
-loadRequestStatus();
 
+// Start page
+loadRequestStatus();

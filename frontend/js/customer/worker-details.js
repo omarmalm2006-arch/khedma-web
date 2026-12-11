@@ -1,10 +1,12 @@
-
 document.addEventListener("DOMContentLoaded", async function () {
-
     const urlParams = new URLSearchParams(window.location.search);
     const workerId = urlParams.get("id");
 
     const API_BASE = "../../../backend/customer/";
+
+    const detailsContainer = document.querySelector(
+        ".worker-details-container"
+    );
 
     function resolveProjectAsset(path) {
         if (!path) return "";
@@ -21,50 +23,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             projectPath,
             new URL("../../../", document.baseURI)
         ).href;
-    }
-
-    const detailsContainer = document.querySelector(".worker-details-container");
-
-    // Check customer session and role.
-    try {
-        const sessionResponse = await fetch(
-            "../../../backend/auth/check-session.php",
-            {
-                credentials: "same-origin",
-                cache: "no-store"
-            }
-        );
-
-        const sessionData = await sessionResponse.json();
-
-        if (!sessionResponse.ok || sessionData.logged_in !== true) {
-            const returnTo = `customer/worker-details.html${window.location.search}`;
-
-            window.location.replace(
-                `../login.html?redirect=${encodeURIComponent(returnTo)}`
-            );
-
-            return;
-        }
-
-        if (sessionData.user_role !== "customer") {
-            showPageError("تفاصيل الفني متاحة لحسابات العملاء فقط.");
-            return;
-        }
-
-    } catch (error) {
-        console.error("Session check error:", error);
-
-        showPageError(
-            "تعذر التحقق من تسجيل الدخول. حدّث الصفحة وحاول مرة أخرى."
-        );
-
-        return;
-    }
-
-    if (!workerId || !/^\d+$/.test(workerId) || Number(workerId) <= 0) {
-        showPageError("رقم الفني غير صحيح.");
-        return;
     }
 
     function showPageError(message) {
@@ -93,6 +51,59 @@ document.addEventListener("DOMContentLoaded", async function () {
         );
 
         return "★".repeat(value) + "☆".repeat(5 - value);
+    }
+
+    function redirectToLogin() {
+        const returnTo =
+            `customer/worker-details.html${window.location.search}`;
+
+        window.location.replace(
+            `../login.html?redirect=${encodeURIComponent(returnTo)}`
+        );
+    }
+
+    async function ensureCustomerSession(message) {
+        try {
+            const sessionResponse = await fetch(
+                "../../../backend/auth/check-session.php",
+                {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                }
+            );
+
+            const sessionData = await sessionResponse.json();
+
+            if (
+                !sessionResponse.ok ||
+                sessionData.logged_in !== true
+            ) {
+                redirectToLogin();
+                return false;
+            }
+
+            if (sessionData.user_role !== "customer") {
+                message.textContent =
+                    "هذه العملية متاحة لحسابات العملاء فقط.";
+
+                return false;
+            }
+
+            return true;
+
+        } catch (error) {
+            console.error("Session check error:", error);
+
+            message.textContent =
+                "تعذر التحقق من تسجيل الدخول. حاول مرة أخرى.";
+
+            return false;
+        }
+    }
+
+    if (!workerId || !/^\d+$/.test(workerId) || Number(workerId) <= 0) {
+        showPageError("رقم الفني غير صحيح.");
+        return;
     }
 
     function displayReviews(worker) {
@@ -164,52 +175,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // Setup worker phone and WhatsApp links.
-    function setupContactLinks(phone) {
-        const callLink = document.getElementById("worker-call-link");
 
-        const whatsappLink =
-            document.getElementById("worker-whatsapp-link");
-
-        const sidebarWhatsappLink =
-            document.getElementById("sidebar-whatsapp-link");
-
-        const phoneValue = String(phone || "").trim();
-
-        if (!phoneValue) {
-            [callLink, whatsappLink, sidebarWhatsappLink].forEach(link => {
-                if (link) {
-                    link.hidden = true;
-                }
-            });
-
-            return;
-        }
-
-        const phoneDigits = phoneValue.replace(/[^\d+]/g, "");
-
-        if (callLink) {
-            callLink.href = `tel:${phoneDigits}`;
-        }
-
-        let whatsappNumber = phoneValue.replace(/\D/g, "");
-
-        if (whatsappNumber.startsWith("0")) {
-            whatsappNumber = "20" + whatsappNumber.substring(1);
-        }
-
-        const whatsappUrl = `https://wa.me/${whatsappNumber}`;
-
-        if (whatsappLink) {
-            whatsappLink.href = whatsappUrl;
-        }
-
-        if (sidebarWhatsappLink) {
-            sidebarWhatsappLink.href = whatsappUrl;
-        }
-    }
-
-    // Setup service request form.
     function setupRequestForm() {
         const form = document.getElementById("request-service-form");
 
@@ -225,22 +191,36 @@ document.addEventListener("DOMContentLoaded", async function () {
                 document.getElementById("send-service-request");
 
             const location =
-                document.getElementById("request-service-location").value.trim();
+                document.getElementById("request-service-location")
+                    .value.trim();
 
             const description =
-                document.getElementById("request-description").value.trim();
+                document.getElementById("request-description")
+                    .value.trim();
 
             const serviceName =
-                document.getElementById("request-service-name").value.trim();
+                document.getElementById("request-service-name")
+                    .value.trim();
 
             try {
                 button.disabled = true;
+
+                message.textContent =
+                    "جاري التحقق من تسجيل الدخول...";
+
+                const canSubmit = await ensureCustomerSession(message);
+
+                if (!canSubmit) {
+                    return;
+                }
+
                 message.textContent = "جاري إرسال الطلب...";
 
                 const csrfResponse = await fetch(
                     "../../../backend/auth/csrf-token.php",
                     {
-                        credentials: "same-origin"
+                        credentials: "same-origin",
+                        cache: "no-store"
                     }
                 );
 
@@ -288,6 +268,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     "تم إرسال طلبك بنجاح. تقدر تتابعه من صفحة طلباتي.";
 
             } catch (error) {
+                console.error("Request Error:", error);
                 message.textContent = error.message;
 
             } finally {
@@ -296,7 +277,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // Setup tabs.
     function setupTabs() {
         const tabs = document.querySelectorAll(".worker-tab");
         const panels = document.querySelectorAll(".worker-tab-panel");
@@ -330,7 +310,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // Setup review form.
     function setupReviewForm() {
         const reviewForm = document.getElementById("add-review-form");
 
@@ -357,19 +336,31 @@ document.addEventListener("DOMContentLoaded", async function () {
                 : "";
 
             if (!selectedRating) {
-                message.textContent = "من فضلك اختار تقييمك للفني.";
+                message.textContent =
+                    "من فضلك اختار تقييمك للفني.";
+
                 return;
             }
 
             try {
                 submitButton.disabled = true;
+
+                message.textContent =
+                    "جاري التحقق من تسجيل الدخول...";
+
+                const canSubmit = await ensureCustomerSession(message);
+
+                if (!canSubmit) {
+                    return;
+                }
+
                 message.textContent = "جاري إرسال التقييم...";
 
-                // Get CSRF Token.
                 const csrfResponse = await fetch(
                     "../../../backend/auth/csrf-token.php",
                     {
-                        credentials: "same-origin"
+                        credentials: "same-origin",
+                        cache: "no-store"
                     }
                 );
 
@@ -385,7 +376,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                     );
                 }
 
-                // Submit review.
                 const response = await fetch(
                     `${API_BASE}add-review.php`,
                     {
@@ -419,6 +409,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 await loadWorkerDetails();
 
             } catch (error) {
+                console.error("Review Error:", error);
                 message.textContent = error.message;
 
             } finally {
@@ -427,7 +418,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // Load worker details.
     async function loadWorkerDetails() {
         const response = await fetch(
             `${API_BASE}worker-details.php?id=${encodeURIComponent(workerId)}`,
@@ -453,8 +443,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         setText("breadcrumb-name", worker.full_name);
         setText("worker-job", worker.category_name);
         setText("worker-location", worker.location);
-        setText("worker-phone", worker.phone);
-
         const serviceNameInput =
             document.getElementById("request-service-name");
 
@@ -480,10 +468,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         const workerImage = document.getElementById("worker-img");
 
         if (workerImage && worker.profile_image) {
-            workerImage.src = resolveProjectAsset(worker.profile_image);
+            workerImage.src = resolveProjectAsset(
+                worker.profile_image
+            );
         }
 
-        setupContactLinks(worker.phone);
+
 
         displayReviews(worker);
 

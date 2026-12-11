@@ -5,32 +5,36 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../middleware/auth.php';
 
-// 1. السماح بطلب GET فقط
+// 1. Allow GET requests only
+
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     authJsonResponse(405, 'Method not allowed');
 }
 
-// 2. السماح للعملاء المسجلين فقط
-requireRole('customer');
+// 2. Allow customers only
 
-// 3. الاتصال بقاعدة البيانات بعد التحقق من الصلاحيات
+// requireRole('customer');
+
+// 3. Connect to database after checking permissions
+
 require_once __DIR__ . '/../config/db.php';
 
 try {
 
-    // 4. استقبال رقم الفني
+    // 4. Receive worker ID
+
     $worker_id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
     if ($worker_id === false || $worker_id === null || $worker_id <= 0) {
         authJsonResponse(400, 'رقم الفني غير صحيح.');
     }
 
-    // 5. جلب بيانات الفني المعتمد
+    // 5. Get approved worker details
+
     $stmt = $pdo->prepare("
         SELECT
             wp.id,
             u.full_name,
-            u.phone,
             c.name AS category_name,
             wp.location,
             wp.experience_years,
@@ -52,7 +56,8 @@ try {
         authJsonResponse(404, 'الفني غير موجود أو لم تتم الموافقة على حسابه.');
     }
 
-    // 6. متوسط التقييم وعدد التقييمات
+    // 6. Get average rating and reviews count
+
     $ratingStmt = $pdo->prepare("
         SELECT
             AVG(rating) AS average_rating,
@@ -72,7 +77,8 @@ try {
 
     $worker['reviews_count'] = (int) ($ratingData['reviews_count'] ?? 0);
 
-    // 7. مراجعات العملاء
+    // 7. Get customer reviews
+
     $reviewsStmt = $pdo->prepare("
         SELECT
             u.full_name AS customer_name,
@@ -89,30 +95,17 @@ try {
 
     $worker['reviews'] = $reviewsStmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // 8. صور معرض الأعمال
-    $portfolioStmt = $pdo->prepare("
-        SELECT
-            id,
-            image_path,
-            caption
-        FROM worker_portfolio_images
-        WHERE worker_id = ?
-        ORDER BY sort_order ASC, created_at DESC
-    ");
+    // 8. Return worker data
 
-    $portfolioStmt->execute([$worker_id]);
-
-    $worker['portfolio_images'] = $portfolioStmt->fetchAll(PDO::FETCH_ASSOC);
-
-    // 9. إرجاع البيانات
     echo json_encode([
         'success' => true,
         'worker' => $worker
     ], JSON_UNESCAPED_UNICODE);
-
 } catch (PDOException $e) {
 
     error_log("Worker Details Error: " . $e->getMessage());
 
     authJsonResponse(500, 'حدث خطأ أثناء جلب بيانات الفني.');
 }
+
+?>

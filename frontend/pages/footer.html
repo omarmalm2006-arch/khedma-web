@@ -1,208 +1,214 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
 </head>
+
 <body>
-    <!-- أضف data-logged-in إلى وسم body الموجود عندك -->
-<!-- مثال: <body data-logged-in="false"> -->
+  <!-- أضف data-logged-in إلى وسم body الموجود عندك -->
+  <!-- مثال: <body data-logged-in="false"> -->
 
-<footer class="khedma-footer" dir="rtl" aria-label="تذييل موقع خدمه">
-  <div class="footer-main">
+  <footer class="khedma-footer" dir="rtl" aria-label="تذييل موقع خدمه">
+    <div class="footer-main">
 
-    <section class="footer-brand">
-      <a class="footer-logo" data-route="home" href="customer/index.html">خدمه</a>
-      <p class="footer-description">
-        خدمات البيت الموثوقة في مكان واحد.
-      </p>
-    </section>
+      <section class="footer-brand">
+        <a class="footer-logo" data-route="home" href="customer/index.html">خدمه</a>
+        <p class="footer-description">
+          خدمات البيت الموثوقة في مكان واحد.
+        </p>
+      </section>
 
-    <section class="footer-explore" aria-label="استكشف خدمه">
-      <h2 class="footer-heading">استكشف</h2>
-      <ul class="footer-links">
-        <li><a data-route="home" href="customer/index.html">الرئيسية</a></li>
-        <li><a data-route="search" href="customer/search.html">الخدمات</a></li>
-        <li><a data-route="home" href="customer/index.html">كيف تعمل خدمه؟</a></li>
-        <li><a data-route="register" href="register.html">انضم كمقدم خدمة</a></li>
-      </ul>
-    </section>
+      <section class="footer-explore" aria-label="استكشف خدمه">
+        <h2 class="footer-heading">استكشف</h2>
+        <ul class="footer-links">
+          <li><a data-route="home" href="customer/index.html">الرئيسية</a></li>
+          <li><a data-route="search" href="customer/search.html">الخدمات</a></li>
+          <li><a data-route="home" href="customer/index.html">كيف تعمل خدمه؟</a></li>
+          <li><a data-route="register" href="register.html">انضم كمقدم خدمة</a></li>
+        </ul>
+      </section>
 
-    <section>
-      <h2 class="footer-heading">محتاج مساعدة؟</h2>
-      <ul class="footer-links">
-        <li><a href="mailto:khedma@gmail.com">الأسئلة الشائعة</a></li>
-      </ul>
-    </section>
+      <section>
+        <h2 class="footer-heading">محتاج مساعدة؟</h2>
+        <ul class="footer-links">
+          <li><a href="mailto:khedma@gmail.com">الأسئلة الشائعة</a></li>
+        </ul>
+      </section>
 
-    <section class="footer-contact" aria-label="تواصل معانا">
-      <h2 class="footer-heading">تواصل معانا</h2>
-      <p class="footer-description">يسعدنا تواصلك معانا على فيسبوك أو البريد الإلكتروني.</p>
-      <div class="footer-socials" aria-label="قنوات التواصل">
-        <a class="social-link" href="https://www.facebook.com/" aria-label="فيسبوك">f</a>
-        <a class="social-link" href="mailto:khedma@gmail.com" aria-label="البريد الإلكتروني">@</a>
-      </div>
-    </section>
+      <section class="footer-contact" aria-label="تواصل معانا">
+        <h2 class="footer-heading">تواصل معانا</h2>
+        <p class="footer-description">يسعدنا تواصلك معانا على فيسبوك أو البريد الإلكتروني.</p>
+        <div class="footer-socials" aria-label="قنوات التواصل">
+          <a class="social-link" href="https://www.facebook.com/profile.php?id=61596562847814" target="_blank"
+            rel="noopener noreferrer" aria-label="فيسبوك">f</a>
+          <a class="social-link" href="mailto:khedma@gmail.com" aria-label="البريد الإلكتروني">@</a>
+        </div>
+      </section>
 
-  </div>
+    </div>
 
-  <div class="footer-bottom">
-    <span>© 2026 خدمه. جميع الحقوق محفوظة.</span>
-  </div>
-</footer>
+    <div class="footer-bottom">
+      <span>© 2026 خدمه. جميع الحقوق محفوظة.</span>
+    </div>
+  </footer>
 
-<style>
-  .khedma-footer {
-    --footer-text: #172033;
-    --footer-muted: #667085;
-    --footer-line: #e3e7ee;
-    --footer-bg: #f8f9fc;
-    --footer-accent: #315fff;
-
-    box-sizing: border-box;
-    padding: 12px 18px 9px;
-    color: var(--footer-text);
-    background: var(--footer-bg);
-    border: 1px solid var(--footer-line);
-    border-radius: 16px;
-    font-family: Tahoma, Arial, sans-serif;
-  }
-
-  .khedma-footer *,
-  .khedma-footer *::before,
-  .khedma-footer *::after {
-    box-sizing: border-box;
-  }
-
-  .footer-main {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr 0.9fr 1.1fr;
-    column-gap: 38px;
-    row-gap: 12px;
-    padding-bottom: 8px;
-  }
-
-  .footer-logo {
-    display: inline-block;
-    margin-bottom: 4px;
-    color: var(--footer-accent);
-    font-size: 23px;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .footer-description {
-    max-width: 290px;
-    margin: 0;
-    color: var(--footer-muted);
-    font-size: 12px;
-    line-height: 1.45;
-  }
-
-  .footer-socials {
-    display: flex;
-    gap: 8px;
-    margin-top: 7px;
-  }
-
-  .social-link {
-    display: inline-flex;
-    width: 32px;
-    height: 34px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    color: var(--footer-text);
-    background: #edf0f5;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .social-link:hover {
-    color: #fff;
-    background: var(--footer-accent);
-  }
-
-  .footer-heading {
-    margin: 0 0 5px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .footer-links {
-    display: grid;
-    gap: 5px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .footer-links a,
-  .footer-bottom a {
-    color: var(--footer-muted);
-    font-size: 12px;
-    text-decoration: none;
-  }
-
-  .footer-links a:hover,
-  .footer-bottom a:hover {
-    color: var(--footer-accent);
-  }
-
-.footer-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding-top: 7px;
-    border-top: 1px solid var(--footer-line);
-    color: var(--footer-muted);
-    font-size: 12px;
-  }
-
-  body:not([data-logged-in="true"]) .footer-explore {
-    display: none;
-  }
-
-  body:not([data-logged-in="true"]) .footer-main {
-    grid-template-columns: 1.15fr 0.9fr 1.1fr;
-  }
-
-  @media (max-width: 760px) {
+  <style>
     .khedma-footer {
-      padding: 12px 12px 9px;
+      --footer-text: #172033;
+      --footer-muted: #667085;
+      --footer-line: #e3e7ee;
+      --footer-bg: #f8f9fc;
+      --footer-accent: #315fff;
+
+      box-sizing: border-box;
+      padding: 12px 18px 9px;
+      color: var(--footer-text);
+      background: var(--footer-bg);
+      border: 1px solid var(--footer-line);
+      border-radius: 16px;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    .khedma-footer *,
+    .khedma-footer *::before,
+    .khedma-footer *::after {
+      box-sizing: border-box;
     }
 
     .footer-main {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 20px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr 0.9fr 1.1fr;
+      column-gap: 38px;
       row-gap: 12px;
+      padding-bottom: 8px;
     }
-    body:not([data-logged-in="true"]) .footer-main {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
 
-  @media (max-width: 480px) {
-    .footer-main {
-      grid-template-columns: 1fr;
-      row-gap: 12px;
+    .footer-logo {
+      display: inline-block;
+      margin-bottom: 4px;
+      color: var(--footer-accent);
+      font-size: 23px;
+      font-weight: 700;
+      text-decoration: none;
     }
-    body:not([data-logged-in="true"]) .footer-main {
-      grid-template-columns: 1fr;
+
+    .footer-description {
+      max-width: 290px;
+      margin: 0;
+      color: var(--footer-muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 8px;
+      margin-top: 7px;
+    }
+
+    .social-link {
+      display: inline-flex;
+      width: 32px;
+      height: 34px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: var(--footer-text);
+      background: #edf0f5;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .social-link:hover {
+      color: #fff;
+      background: var(--footer-accent);
+    }
+
+    .footer-heading {
+      margin: 0 0 5px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .footer-links {
+      display: grid;
+      gap: 5px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .footer-links a,
+    .footer-bottom a {
+      color: var(--footer-muted);
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover,
+    .footer-bottom a:hover {
+      color: var(--footer-accent);
     }
 
     .footer-bottom {
-      align-items: flex-start;
-      flex-direction: column;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 7px;
+      border-top: 1px solid var(--footer-line);
+      color: var(--footer-muted);
+      font-size: 12px;
     }
-  }
-</style>
-<script>
-  function setFooterLoggedIn(isLoggedIn) {
-    document.body.dataset.loggedIn = String(isLoggedIn);
-  }
-</script>
+
+    body:not([data-logged-in="true"]) .footer-explore {
+      display: none;
+    }
+
+    body:not([data-logged-in="true"]) .footer-main {
+      grid-template-columns: 1.15fr 0.9fr 1.1fr;
+    }
+
+    @media (max-width: 760px) {
+      .khedma-footer {
+        padding: 12px 12px 9px;
+      }
+
+      .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 20px;
+        row-gap: 12px;
+      }
+
+      body:not([data-logged-in="true"]) .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .footer-main {
+        grid-template-columns: 1fr;
+        row-gap: 12px;
+      }
+
+      body:not([data-logged-in="true"]) .footer-main {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+  <script>
+    function setFooterLoggedIn(isLoggedIn) {
+      document.body.dataset.loggedIn = String(isLoggedIn);
+    }
+  </script>
 </body>
+
 </html>

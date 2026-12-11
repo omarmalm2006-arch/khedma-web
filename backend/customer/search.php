@@ -1,15 +1,14 @@
+
 <?php
 
 require_once __DIR__ . '/../middleware/auth.php';
-requireLogin();
-
 require_once __DIR__ . '/../config/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
 try {
 
-    // 1. استقبال بيانات البحث والفلترة
+    // 1. Receive search and filter parameters
 
     $search = isset($_GET['search'])
         ? trim($_GET['search'])
@@ -52,15 +51,13 @@ try {
         }
     }
 
-
-    // 2. تجهيز استعلام العمال المعتمدين ومتوسط التقييم
+    // 2. Prepare query for approved workers
 
     $sql = "
         SELECT
             wp.id,
             wp.user_id,
             u.full_name,
-            u.phone,
             c.name AS category_name,
             wp.location,
             wp.experience_years,
@@ -93,8 +90,7 @@ try {
 
     $params = [];
 
-
-    // 3. البحث باسم العامل فقط
+    // 3. Search by worker name
 
     if ($search !== '') {
 
@@ -103,8 +99,7 @@ try {
         $params[] = "%{$search}%";
     }
 
-
-    // 4. الفلترة حسب المهنة
+    // 4. Filter by category
 
     if ($category_id > 0) {
 
@@ -113,8 +108,7 @@ try {
         $params[] = $category_id;
     }
 
-
-    // 5. الفلترة حسب المنطقة
+    // 5. Filter by location
 
     if ($location !== '') {
 
@@ -123,8 +117,7 @@ try {
         $params[] = $location;
     }
 
-
-    // 6. الفلترة حسب أقل تقييم
+    // 6. Filter by minimum rating
 
     if ($min_rating > 0) {
 
@@ -133,13 +126,11 @@ try {
         $params[] = $min_rating;
     }
 
-
-    // 7. ترتيب النتائج بالأحدث
+    // 7. Sort results by newest
 
     $sql .= " ORDER BY wp.created_at DESC";
 
-
-    // 8. تنفيذ الاستعلام
+    // 8. Execute query
 
     $stmt = $pdo->prepare($sql);
 
@@ -147,8 +138,7 @@ try {
 
     $workers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-
-    // 9. جلب المهن المتاحة لقائمة الفلترة
+    // 9. Get available categories
 
     $categoriesStmt = $pdo->query("
         SELECT id, name
@@ -159,8 +149,7 @@ try {
 
     $categories = $categoriesStmt->fetchAll(PDO::FETCH_ASSOC);
 
-
-    // 10. جلب المناطق المتاحة للعمال المعتمدين
+    // 10. Get available worker locations
 
     $locationsStmt = $pdo->query("
         SELECT DISTINCT location
@@ -173,8 +162,7 @@ try {
 
     $locations = $locationsStmt->fetchAll(PDO::FETCH_COLUMN);
 
-
-    // 11. إرجاع النتائج بصيغة JSON
+    // 11. Return JSON response
 
     echo json_encode([
 
@@ -190,7 +178,6 @@ try {
         ]
 
     ], JSON_UNESCAPED_UNICODE);
-
 
 } catch (PDOException $e) {
 
