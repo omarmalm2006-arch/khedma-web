@@ -11,8 +11,7 @@
     pending: 'قيد الانتظار',
     accepted: 'مقبول',
     rejected: 'مرفوض',
-    completed: 'مكتمل',
-    cancelled: 'ملغي'
+    completed: 'مكتمل'
   };
 
   async function call(url, options = {}) {
@@ -52,8 +51,7 @@
       'pending',
       'accepted',
       'rejected',
-      'completed',
-      'cancelled'
+      'completed'
     ];
 
     $('stats').innerHTML = [
