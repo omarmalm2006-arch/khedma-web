@@ -202,7 +202,61 @@ try {
         }
     }
 
-    // 11. Insert user
+    // 11. Check if email already exists
+    $emailStmt = $db->prepare("
+        SELECT id
+        FROM users
+        WHERE email = :email
+        LIMIT 1
+    ");
+
+    $emailStmt->execute([
+        ":email" => $email
+    ]);
+
+    if ($emailStmt->fetch()) {
+        $db->rollBack();
+        authJsonResponse(409, "Email is already registered.");
+    }
+
+    // 12. Check if phone already exists
+    $phoneStmt = $db->prepare("
+        SELECT id
+        FROM users
+        WHERE phone = :phone
+        LIMIT 1
+    ");
+
+    $phoneStmt->execute([
+        ":phone" => $phone
+    ]);
+
+    if ($phoneStmt->fetch()) {
+        $db->rollBack();
+        authJsonResponse(409, "Phone number is already registered.");
+    }
+
+    // 13. Check if national ID already exists (workers only)
+    if ($role === "worker") {
+
+        $nationalIdStmt = $db->prepare("
+            SELECT user_id
+            FROM worker_profiles
+            WHERE national_id = :national_id
+            LIMIT 1
+        ");
+
+        $nationalIdStmt->execute([
+            ":national_id" => $nationalId
+        ]);
+
+        if ($nationalIdStmt->fetch()) {
+            $db->rollBack();
+            authJsonResponse(409, "National ID is already registered.");
+        }
+    }
+
+    // 14. Insert user
     $userQuery = "
         INSERT INTO users
         (
@@ -235,7 +289,7 @@ try {
     // Get new user ID
     $userId = (int)$db->lastInsertId();
 
-    // 12. Insert worker profile
+    // 15. Insert worker profile
     if ($role === "worker") {
 
         $workerQuery = "
@@ -271,10 +325,10 @@ try {
         ]);
     }
 
-    // 13. Commit transaction
+    // 16. Commit transaction
     $db->commit();
 
-    // 14. Success response
+    // 17. Success response
     authJsonResponse(201, "Account created successfully.", [
 
         "user" => [
@@ -289,6 +343,7 @@ try {
             : null
 
     ]);
+
 } catch (PDOException $e) {
 
     // Rollback transaction if needed
@@ -296,21 +351,24 @@ try {
         $db->rollBack();
     }
 
-    // Duplicate entry
+    // Duplicate entry fallback
     if (
         $e->getCode() === "23000" &&
         isset($e->errorInfo[1]) &&
         (int)$e->errorInfo[1] === 1062
     ) {
+        error_log($e->getMessage());
+
         authJsonResponse(
             409,
-            "Email, phone, or national ID is already registered."
+            "An account field is already registered. Please check your email, phone, and national ID."
         );
     }
 
     error_log($e->getMessage());
 
     authJsonResponse(500, "Something went wrong. Please try again.");
+
 } catch (Throwable $e) {
 
     if ($db !== null && $db->inTransaction()) {
