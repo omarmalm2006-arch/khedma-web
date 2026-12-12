@@ -590,3 +590,32 @@ button {
         padding: 25px 18px;
     }
 }
+
+@media (max-width: 380px) {
+    .hero-content {
+        padding: 24px 16px;
+    }
+
+    .hero-content h1 {
+        font-size: 26px;
+    }
+
+    .hero-image {
+        height: 240px;
+    }
+
+    .categories-grid {
+        gap: 12px;
+    }
+
+    .category-card {
+        min-width: 0;
+        padding-inline: 10px;
+    }
+
+    .cta-btn {
+        display: inline-flex;
+        justify-content: center;
+        width: 100%;
+    }
+}

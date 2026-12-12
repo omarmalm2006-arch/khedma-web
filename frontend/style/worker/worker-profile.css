@@ -40,3 +40,30 @@ button:disabled{opacity:.65;cursor:not-allowed}
 .worker-header-greeting{font-size:13px;color:#61738c}
 .worker-header-greeting strong{color:#0866c6;font-weight:800}
 @media(max-width:600px){.worker-header-actions{margin-right:auto}.navbar nav{order:initial;width:auto;flex:1}}
+
+@media (max-width: 700px) {
+  main {
+    width: calc(100% - 28px);
+    max-width: 560px;
+    margin: 24px auto;
+    padding: 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  main {
+    width: calc(100% - 20px);
+    margin: 16px auto;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .profile-heading {
+    gap: 10px;
+  }
+
+  .edit-button,
+  #saveBtn {
+    width: 100%;
+  }
+}

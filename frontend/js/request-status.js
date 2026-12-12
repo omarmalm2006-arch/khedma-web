@@ -143,15 +143,6 @@ function showStatus(status, data) {
             ? data.experience_years + " سنوات"
             : "غير محدد";
 
-    // Display starting price safely
-    const priceElement = $("fPrice");
-
-    if (priceElement) {
-        priceElement.textContent =
-            data.starting_price != null
-                ? data.starting_price + " جنيه"
-                : "غير محدد";
-    }
 
     // Display request steps
     $("steps").innerHTML = s.steps.map(

@@ -622,3 +622,63 @@
         font-size: 27px;
     }
 }
+
+@media (max-width: 600px) {
+    .worker-hero-info {
+        width: 100%;
+        gap: 14px;
+        align-items: flex-start;
+    }
+
+    .worker-meta {
+        flex: 1 1 0;
+    }
+
+    .worker-booking-box {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .worker-tabs {
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .worker-tab {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .details-card,
+    .worker-tab-panel {
+        padding: 16px;
+    }
+
+    .worker-stats-row {
+        row-gap: 8px;
+    }
+}
+
+@media (max-width: 360px) {
+    .worker-hero-card {
+        padding: 16px;
+    }
+
+    .worker-avatar {
+        width: 68px;
+        height: 68px;
+    }
+
+    .worker-title-badge h1 {
+        font-size: 19px;
+    }
+
+    .worker-tabs {
+        padding-inline: 8px;
+    }
+
+    .worker-tab {
+        padding: 13px 8px;
+        font-size: 11px;
+    }
+}

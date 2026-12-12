@@ -66,14 +66,14 @@
     text-decoration: none;
 
     color: #34445a;
-    font-size: 17px;
+    font-size: 14px;
     font-weight: 700;
 
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .worker-header-link i {
-    font-size: 22px;
+    font-size: 18px;
 }
 
 .worker-header-link:hover,
@@ -104,7 +104,7 @@
 
     color: #34445a;
     font-family: "Cairo", sans-serif;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -128,7 +128,7 @@
     color: #ffffff;
 
     font-family: "Cairo", sans-serif;
-    font-size: 17px;
+    font-size: 14px;
     font-weight: 700;
 
     cursor: pointer;
@@ -145,7 +145,7 @@
 }
 
 .worker-header-logout i {
-    font-size: 23px;
+    font-size: 18px;
 }
 
 /* Profile Icon */
@@ -167,7 +167,7 @@
 }
 
 .worker-profile-icon i {
-    font-size: 29px;
+    font-size: 24px;
 }
 
 .worker-profile-icon:hover,
@@ -177,35 +177,66 @@
 
 /* Responsive */
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
 
     .worker-header-card {
-        padding: 18px 22px;
-        gap: 14px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        padding: 14px 22px;
+        gap: 10px 14px;
+    }
+
+    .worker-brand {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
     }
 
     .worker-brand img {
-        width: 170px;
+        width: 150px;
+        height: 52px;
     }
 
     .worker-header-actions {
-        gap: 12px;
+        grid-column: 2;
+        grid-row: 1;
+        gap: 8px;
     }
 
     .worker-header-name {
-        max-width: 120px;
-        font-size: 14px;
+        max-width: 100px;
+        font-size: 13px;
     }
 
     .worker-header-logout {
-        min-width: 160px;
-        font-size: 14px;
+        min-width: 140px;
+        min-height: 48px;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .worker-profile-icon {
+        width: 52px;
+        height: 52px;
+    }
+
+    .worker-profile-icon i {
+        font-size: 20px;
+    }
+
+    .worker-header-nav {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        gap: 8px;
     }
 
     .worker-header-link {
-        min-width: 120px;
+        flex: 1;
+        min-width: 0;
+        min-height: 48px;
         font-size: 14px;
-        padding: 10px;
+        padding: 8px 12px;
     }
 }
 
@@ -249,7 +280,7 @@
     }
 
     .worker-profile-icon i {
-        font-size: 21px;
+        font-size: 19px;
     }
 
     .worker-header-logout {
@@ -257,12 +288,12 @@
         min-height: 46px;
         padding: 8px 12px;
         border-radius: 12px;
-        font-size: 12px;
+        font-size: 11px;
         gap: 7px;
     }
 
     .worker-header-logout i {
-        font-size: 16px;
+        font-size: 14px;
     }
 
     .worker-header-nav {
@@ -277,13 +308,13 @@
         min-height: 48px;
         flex: 1;
         padding: 8px;
-        font-size: 13px;
+        font-size: 12px;
         border-radius: 14px;
         gap: 7px;
     }
 
     .worker-header-link i {
-        font-size: 17px;
+        font-size: 15px;
     }
 }
 
@@ -298,11 +329,11 @@
     }
 
     .worker-header-logout span {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .worker-header-link {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .worker-header-name {
@@ -310,4 +341,86 @@
         font-size: 10px;
     }
 
+}
+
+@media (max-width: 480px) {
+    .worker-header-container {
+        padding: 8px;
+    }
+
+    .worker-header-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px 8px;
+        padding: 12px;
+    }
+
+    .worker-brand img {
+        width: 112px;
+        height: 46px;
+    }
+
+    .worker-header-actions {
+        gap: 6px;
+    }
+
+    .worker-header-name {
+        max-width: 58px;
+    }
+
+    .worker-profile-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .worker-header-logout {
+        min-height: 40px;
+        padding: 6px 8px;
+    }
+
+    .worker-header-nav {
+        gap: 6px;
+    }
+
+    .worker-header-link {
+        min-height: 44px;
+        gap: 5px;
+        padding: 7px 5px;
+    }
+}
+
+@media (max-width: 380px) {
+    .worker-header-card {
+        gap: 8px 6px;
+        padding: 10px;
+    }
+
+    .worker-brand img {
+        width: 92px;
+        height: 42px;
+    }
+
+    .worker-header-name {
+        display: none;
+    }
+
+    .worker-profile-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .worker-header-logout {
+        min-height: 36px;
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .worker-header-nav {
+        gap: 6px;
+    }
+
+    .worker-header-link {
+        min-height: 42px;
+        padding: 6px 4px;
+        font-size: 10px;
+    }
 }

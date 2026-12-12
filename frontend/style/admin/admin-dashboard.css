@@ -473,3 +473,49 @@ body {
         flex-direction: column;
     }
 }
+
+@media (max-width: 650px) {
+    .dashboard-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        min-height: 0;
+        row-gap: 4px;
+    }
+
+    .header-logo {
+        grid-column: 1;
+        min-width: 0;
+    }
+
+    .header-actions {
+        grid-column: 2;
+    }
+
+    .nav-menu {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        justify-content: flex-start;
+        gap: 20px;
+        padding-top: 4px;
+    }
+}
+
+@media (max-width: 380px) {
+    .dashboard-header {
+        padding-inline: 10px;
+    }
+
+    .brand-tagline {
+        white-space: normal;
+        max-width: 150px;
+    }
+
+    .logout-btn {
+        padding: 5px 8px;
+        font-size: 10px;
+    }
+
+    .nav-menu {
+        gap: 14px;
+    }
+}
