@@ -12,11 +12,12 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="../../style/admin/admin-dashboard.css">
+    <link rel="stylesheet" href="../../style/admin/admin-dashboard.css?v=worker-requests-panel-1">
 
     <script src="../../js/admin/admin-auth-guard.js" defer></script>
     <script src="../../js/admin/admin-logout.js" defer></script>
     <script src="../../js/admin/admin-dashboard.js" defer></script>
+    <script src="../../js/admin/worker-requests.js" defer></script>
 </head>
 
 <body>
@@ -47,10 +48,6 @@
                 aria-current="page"
             >
                 لوحة التحكم
-            </a>
-
-            <a href="worker-requests.html" class="nav-link">
-                طلبات العمال
             </a>
 
         </nav>
@@ -105,6 +102,46 @@
 
             </div>
 
+        </section>
+
+        <section class="table-section dashboard-requests" id="worker-requests">
+            <div class="table-header">
+                <div>
+                    <h2 class="requests-section-title">طلبات تسجيل العمال</h2>
+                    <p class="requests-section-desc">مراجعة الطلبات وتصفية الحالات وإدارة تفاصيل كل طلب</p>
+                </div>
+
+                <div class="filter-container">
+                    <label for="status-filter">حالة الطلب:</label>
+                    <select id="status-filter">
+                        <option value="all">جميع الطلبات</option>
+                        <option value="pending">قيد المراجعة</option>
+                        <option value="approved">مقبولة</option>
+                        <option value="rejected">مرفوضة</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="requests-table">
+                    <thead>
+                        <tr>
+                            <th>اسم العامل</th>
+                            <th>رقم الهاتف</th>
+                            <th>المهنة</th>
+                            <th>المنطقة</th>
+                            <th>سنوات الخبرة</th>
+                            <th>حالة الطلب</th>
+                            <th>التفاصيل</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requests-table-body">
+                        <tr>
+                            <td colspan="7" class="empty-state">جاري تحميل الطلبات...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
 
     </main>
